@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GajiPintar - Sistem Alokasi Finansial Adaptif Berbasis Matematika Keuangan</title>
-  <meta name="description" content="Aplikasi cerdas untuk menyisihkan gaji menjadi tabungan, kebutuhan, jajan, dana darurat, dan urusan sosial/kebaikan dengan aturan matematika adaptif.">
+  <title>GajiPintar ID — Model Finansial Tunggal Terpadu Berbasis Matematika Keuangan</title>
+  <meta name="description" content="Aplikasi alokasi finansial cerdas yang menyatukan seluruh model anggaran ke dalam satu sistem adaptif terpadu dengan akurasi pas & pasti.">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -40,10 +40,10 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="bg-white/20 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">Status: Siap Pakai</span>
-        <span class="font-medium">📋 Uji Coba: <strong class="underline decoration-white/50">Tanpa login - langsung pakai</strong> (Mode Demo Aktif)</span>
+        <span class="font-medium">📋 Pengujian: <strong class="underline decoration-white/50">Tanpa login - langsung pakai</strong> (Mode Demo Aktif)</span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline">🔑 Kunci PIN 4 Digit: <code class="bg-black/20 px-1.5 py-0.5 rounded font-mono font-bold text-yellow-200">1234</code></span>
+        <span class="hidden sm:inline">🔑 Kunci PIN 4 Digit Siswa: <code class="bg-black/20 px-1.5 py-0.5 rounded font-mono font-bold text-yellow-200">1234</code></span>
         <button onclick="openPinSettingsModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 px-2.5 py-0.5 rounded-full font-bold transition-all shadow-sm">
           Kelola PIN
         </button>
@@ -63,29 +63,22 @@
             GajiPintar ID
           </h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-            Smart Adaptive Salary Allocator
+            Unified Adaptive Financial Engine
           </p>
         </div>
       </div>
 
       <!-- Quick Action Controls -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Sound Toggle -->
         <button id="soundToggleBtn" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors font-medium hidden md:inline-flex items-center gap-1">
           🔔 Suara Aktif
         </button>
-
-        <!-- Dark Mode Toggle -->
         <button id="themeToggleBtn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Ganti Tema">
           🌓
         </button>
-
-        <!-- WhatsApp Share -->
         <button onclick="shareToWhatsApp()" class="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all">
           <span>📲</span> <span class="hidden sm:inline">Kirim ke WA</span>
         </button>
-
-        <!-- Print PDF -->
         <button onclick="printReport()" class="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all">
           <span>🖨️</span> <span class="hidden sm:inline">Cetak PDF</span>
         </button>
@@ -96,21 +89,27 @@
   <!-- ================= MAIN CONTAINER ================= -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
-    <!-- 1. HERO & SALARY INPUT SECTION -->
-    <section class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-sm relative overflow-hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <!-- 1. HERO SECTION & UNIFIED MODEL STATUS -->
+    <section class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-sm relative overflow-hidden space-y-6">
+      
+      <!-- Unified Model Overview Banner -->
+      <div id="unifiedModelStatusBanner" class="p-4 sm:p-5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        <!-- Left: Salary Input & Quick Demo Buttons -->
+        <!-- Left: Salary Input, Income Sources, & Scenario Buttons -->
         <div class="lg:col-span-7 space-y-5">
           <div class="space-y-1">
             <span class="text-xs font-bold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
-              📐 Formula Matematika Alokasi Finansial
+              💵 Pemasukan Bersih Bulanan
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Berapa Penghasilan Bersih Anda Bulan Ini?
+              Berapa Penghasilan Anda Bulan Ini?
             </h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-              Sistem akan otomatis menyesuaikan rasio alokasi ke <strong>5 Pos Keuangan</strong> dengan aturan matematika adaptif berdasar besaran gaji.
+              Satu model otomatis menyesuaikan 5 pos alokasi berdasarkan fluktuasi gaji, kekuatan dana darurat, dan target tabungan Anda.
             </p>
           </div>
 
@@ -127,38 +126,53 @@
             />
           </div>
 
+          <!-- Toggle Sandwich Generation (Bakti Orang Tua) -->
+          <div class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">❤️</span>
+              <div>
+                <label for="sandwichToggle" class="text-xs font-bold text-purple-900 dark:text-purple-200 block cursor-pointer">
+                  Prioritaskan Bakti Orang Tua (Sandwich Generation)
+                </label>
+                <p class="text-[11px] text-purple-700 dark:text-purple-300">
+                  Otomatis menaikkan porsi pos Kebaikan & Keluarga agar uang nafkah orang tua siap di awal hari gajian.
+                </p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer ml-3">
+              <input type="checkbox" id="sandwichToggle" class="sr-only peer">
+              <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+            </label>
+          </div>
+
           <!-- Quick Demo Buttons for Evaluator / Testing -->
           <div class="space-y-2">
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>⚡ Coba Cepat Skenario Gaji:</span>
-              <span class="text-[11px] italic">Klik untuk simulasi otomatis</span>
+              <span>⚡ Coba Simulasi Skenario Gaji:</span>
+              <span class="text-[11px] italic">Otomatis mengatur kondisi riil</span>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="loadDemoScenario('umr')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition-all">
                 🏢 Gaji UMR (Rp 3.200.000)
               </button>
               <button onclick="loadDemoScenario('middle')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-all">
-                💼 Gaji Menengah (Rp 7.500.000)
+                💼 Gaji Menengah + Side Job (Rp 8.500.000)
               </button>
               <button onclick="loadDemoScenario('high')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 transition-all">
-                🚀 Gaji Eksekutif (Rp 22.000.000)
+                🚀 Gaji Eksekutif (Rp 24.000.000)
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Right: Real-time Mathematical Tier Insight Card -->
+        <!-- Right: Real-time Mathematical Accuracy & Discrepancy Reconciliation Box -->
         <div class="lg:col-span-5 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Klasifikasi Penghasilan</span>
-            <div id="incomeTierBadge">
-              <!-- Tier Badge injected here -->
-            </div>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Integritas Matematika Finansial</span>
+            <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded font-mono font-bold">
+              Hare-Niemeyer Algorithm
+            </span>
           </div>
-          
-          <p id="incomeTierSummary" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            <!-- Dynamic explanation injected here -->
-          </p>
 
           <!-- Accuracy & Discrepancy Reconciliation Box -->
           <div class="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 space-y-2 text-xs">
@@ -166,8 +180,8 @@
               <span class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                 <span>🎯</span> Akurasi Matematika Pas & Pasti
               </span>
-              <span class="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-100 px-2 py-0.5 rounded font-mono font-bold">
-                Hare-Niemeyer Algorithm
+              <span class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+                100.00% Zero-Loss
               </span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60">
@@ -182,62 +196,109 @@
             </div>
           </div>
 
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Menghilangkan kesalahan selisih Rp 1 atau pembulatan liar dengan metode sisa desimal terbesar (*Largest Remainder*). Total pembagian 5 pos selalu tepat sama dengan nominal gaji Anda.
+          </p>
+
           <div class="pt-2 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-xs">
-            <span class="text-slate-500 dark:text-slate-400">Status Pembagian:</span>
-            <span class="font-extrabold text-emerald-600 dark:text-emerald-400 font-mono-numbers">100.00% Seimbang & Presisi</span>
+            <span class="text-slate-500 dark:text-slate-400">Status Rekonsiliasi:</span>
+            <span class="font-extrabold text-emerald-600 dark:text-emerald-400 font-mono-numbers">Lulus Uji Verifikasi</span>
           </div>
         </div>
 
-      </div>
-
-      <!-- Preset Strategy Selector Buttons -->
-      <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
-        <label class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-          Pilih Model / Preset Alokasi Matematika:
-        </label>
-        <div id="presetButtonsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          <button data-preset="adaptive" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5">
-            🤖 Otomatis Adaptif
-          </button>
-          <button data-preset="balanced" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5">
-            ⚖️ 50/15/15/10/10
-          </button>
-          <button data-preset="emergency" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5">
-            🛡️ Prioritas Darurat
-          </button>
-          <button data-preset="fire" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5">
-            🔥 Gerakan F.I.R.E
-          </button>
-          <button data-preset="sandwich" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5">
-            ❤️ Berbakti/Sosial
-          </button>
-          <button data-preset="custom" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5">
-            ⚙️ Kustom Sendiri
-          </button>
-        </div>
-      </div>
-
-      <!-- Custom Sliders Section (Hidden by default, shown when custom preset selected) -->
-      <div id="customSlidersSection" class="hidden mt-6 p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Atur Persentase Manual</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Total persentase harus tepat 100%.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs">Total: <span id="customSliderTotal" class="font-bold font-mono-numbers">100%</span></span>
-            <button onclick="autoBalanceCustomSliders()" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">
-              ⚖️ Auto-Balance 100%
-            </button>
-          </div>
-        </div>
-        <div id="customSlidersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <!-- Sliders injected by app.js -->
-        </div>
       </div>
     </section>
 
-    <!-- 2. THE 5 ALLOCATION CATEGORIES CARDS -->
+    <!-- 2. SOLUSI JANGKA PENDEK (1–3 BULAN PERTAMA) -->
+    <section class="space-y-4">
+      <div class="border-b border-slate-200 dark:border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+            ⚡ Solusi Jangka Pendek (1–3 Bulan Pertama)
+          </span>
+          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">
+            Radar Bocor Halus & Penjaga Volatilitas Gaji
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openAddMicroLeakModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1">
+            <span>⚡</span> + Catat Bocor Halus
+          </button>
+          <button onclick="openAddIncomeModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1">
+            <span>💼</span> + Sumber Pemasukan
+          </button>
+        </div>
+      </div>
+
+      <!-- Leakage Alert Banner (Conditional) -->
+      <div id="radarAlertBanner" class="hidden"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- Radar Widget: Safe Daily Allowance -->
+        <div class="glass-panel rounded-2xl p-5 border border-amber-200 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-950/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <span>☕</span> Kuota Jajan Aman Harian
+            </span>
+            <span id="radarRemainingDays" class="text-[10px] bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-100 px-2 py-0.5 rounded font-mono font-bold">
+              -- Hari Lagi
+            </span>
+          </div>
+          <div class="space-y-1">
+            <div id="radarDailyAllowance" class="text-2xl font-extrabold font-mono-numbers text-amber-900 dark:text-amber-100">
+              Rp 0 / hari
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300">
+              Batas aman jajan per hari agar pos Kebutuhan Pokok beras & tempat tinggal tidak terganggu.
+            </p>
+          </div>
+        </div>
+
+        <!-- Radar Widget: Micro-Leaks Summary -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <span>🔍</span> Detektor Pengeluaran Kecil
+            </span>
+            <span id="radarMicroCount" class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded font-mono font-bold">
+              0 Transaksi
+            </span>
+          </div>
+          <div class="space-y-1">
+            <div id="radarMicroTotal" class="text-2xl font-extrabold font-mono-numbers text-slate-900 dark:text-white">
+              Rp 0
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Total terakumulasi dari kopi, cemilan, top-up e-wallet, dan biaya admin bank.
+            </p>
+          </div>
+        </div>
+
+        <!-- Radar Widget: Multi-Income Stream Summary -->
+        <div class="glass-panel rounded-2xl p-5 border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
+              <span>🛡️</span> Buffer Volatilitas Gaji
+            </span>
+            <span class="text-[10px] bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-100 px-2 py-0.5 rounded font-mono font-bold">
+              Multi-Sumber
+            </span>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs text-slate-600 dark:text-slate-300">
+              Gaji naik-turun tetap aman. Saat pemasukan lebih kecil, model otomatis mengutamakan kebutuhan pokok tanpa membuat panik.
+            </div>
+            <div id="incomeSourcesContainer" class="space-y-1.5 pt-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. RINCIAN 5 POS KEUANGAN UTAMA -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -245,7 +306,7 @@
             <span>📊</span> Rincian Pembagian 5 Pos Keuangan
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Nominal dihitung matematis berdasarkan persentase rumus aktif.
+            Dihitung otomatis oleh Model Finansial Terpadu & diselaraskan dengan Hare-Niemeyer.
           </p>
         </div>
         <button onclick="openAddExpenseModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all flex items-center gap-1.5">
@@ -258,7 +319,7 @@
       </div>
     </section>
 
-    <!-- 3. VISUAL CHARTS & COMPARISONS -->
+    <!-- 4. VISUAL CHARTS & COMPARISONS -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       
       <!-- Donut Chart: Alokasi Anggaran -->
@@ -268,7 +329,7 @@
             <span>🍩</span> Proporsi Alokasi Finansial
           </h4>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            Komposisi pembagian gaji bulan ini.
+            Komposisi 5 pos dalam satu model terpadu.
           </p>
         </div>
         <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
@@ -288,7 +349,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            Perbandingan anggaran yang disiapkan dengan catatan pengeluaran nyata.
+            Perbandingan anggaran alokasi pas dengan catatan pengeluaran aktual.
           </p>
         </div>
         <div class="relative h-64 sm:h-72 w-full">
@@ -298,142 +359,177 @@
 
     </section>
 
-    <!-- 4. ADVANCED VOCATIONAL FEATURES (KOMPLEKSITAS TEKNIS KEJURUAN) -->
+    <!-- 5. SOLUSI JANGKA MENENGAH & PANJANG (6 BULAN – BEBERAPA TAHUN) -->
     <section class="space-y-6">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-          🔬 Fitur Analisis & Proyeksi Finansial Lanjutan
+        <span class="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+          💎 Solusi Jangka Menengah & Panjang (6 Bulan – Beberapa Tahun)
         </span>
         <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">
-          Simulasi Target, Runway Darurat & Zakat
+          Brankas Dana Darurat, Modal Usaha & Evaluasi Karier
         </h3>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- Card 1: Emergency Runway Calculator -->
+        <!-- Card 1: Emergency Vault with Stage Lock -->
         <div class="glass-panel rounded-3xl p-6 border shadow-sm space-y-4">
           <div class="flex items-start justify-between">
             <div class="flex items-center gap-2">
               <span class="text-2xl p-2 rounded-xl bg-red-100 dark:bg-red-950/40 text-red-600">🛡️</span>
               <div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Runway Dana Darurat</h4>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Target ketahanan finansial</p>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Brankas Dana Darurat</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Terkunci dari transaksi harian</p>
               </div>
             </div>
-            <select id="emergencyMultiplierSelect" class="text-xs border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 px-2 py-1 text-slate-700 dark:text-slate-200">
-              <option value="3">Target: 3 Bulan</option>
-              <option value="6" selected>Target: 6 Bulan</option>
-              <option value="9">Target: 9 Bulan</option>
-              <option value="12">Target: 12 Bulan</option>
-            </select>
+            <div id="vaultLevelBadge">
+              <!-- Vault level rendered here -->
+            </div>
           </div>
 
           <div class="space-y-2">
-            <label class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Saldo Darurat Tersimpan Saat Ini (Rp):</label>
-            <input type="text" id="currentEmergencyInput" class="w-full text-sm font-bold font-mono-numbers px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="3.000.000" />
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Target Kekuatan:</span>
+              <select id="emergencyMultiplierSelect" class="text-xs border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 px-2 py-1 text-slate-700 dark:text-slate-200">
+                <option value="3">3 Bulan Kebutuhan</option>
+                <option value="6" selected>6 Bulan Kebutuhan</option>
+                <option value="9">9 Bulan Kebutuhan</option>
+                <option value="12">12 Bulan Kebutuhan</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Saldo Brankas Darurat Saat Ini (Rp):</label>
+              <input type="text" id="currentEmergencyInput" class="w-full text-sm font-bold font-mono-numbers px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="3.500.000" />
+            </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-2 text-xs">
             <div class="flex justify-between">
-              <span class="text-slate-500 dark:text-slate-400">Target Dana Darurat:</span>
-              <span id="runwayTarget" class="font-bold font-mono-numbers text-slate-900 dark:text-white">Rp 0</span>
-            </div>
-            <div class="flex justify-between">
               <span class="text-slate-500 dark:text-slate-400">Kekuatan Saat Ini:</span>
-              <span id="runwayCurrentMonths" class="font-bold font-mono-numbers text-emerald-600 dark:text-emerald-400">0 Bulan</span>
+              <span id="vaultCurrentMonths" class="font-bold font-mono-numbers text-emerald-600 dark:text-emerald-400">0 Bulan</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-500 dark:text-slate-400">Kekurangan:</span>
-              <span id="runwayRemaining" class="font-bold font-mono-numbers text-red-500">Rp 0</span>
+              <span class="text-slate-500 dark:text-slate-400">Target Nominal:</span>
+              <span id="vaultTargetAmount" class="font-bold font-mono-numbers text-slate-900 dark:text-white">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500 dark:text-slate-400">Estimasi Selesai:</span>
+              <span id="vaultETAMonths" class="font-bold font-mono-numbers text-blue-600 dark:text-blue-400">-- Bulan</span>
             </div>
 
             <!-- Progress Bar -->
-            <div class="pt-1 space-y-1">
-              <div class="flex justify-between text-[10px] text-slate-400">
-                <span>Progress Tercapai</span>
-                <span id="runwayProgressLabel">0%</span>
-              </div>
-              <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                <div id="runwayProgress" class="bg-red-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-1">
+              <div id="vaultProgressBar" class="bg-red-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
 
-          <p id="runwayETA" class="text-xs text-slate-600 dark:text-slate-300 italic">
-            Estimasi tercapai dalam 0 bulan.
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 italic">
+            *Dilindungi fitur konfirmasi darurat: Tidak dapat dicairkan sembarangan untuk jajan/belanja biasa.
           </p>
         </div>
 
-        <!-- Card 2: Future Value (Compound Interest) Projections -->
+        <!-- Card 2: Capital & Asset Growth (Modal Usaha / Alat Kerja) -->
         <div class="glass-panel rounded-3xl p-6 border shadow-sm space-y-4">
           <div class="flex items-start justify-between">
             <div class="flex items-center gap-2">
-              <span class="text-2xl p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600">📈</span>
+              <span class="text-2xl p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600">🚀</span>
               <div>
-                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Proyeksi Investasi (FV)</h4>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Efek bunga berbunga masa depan</p>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Target Modal & Alat Kerja</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Tujuan besar tanpa campur uang rutin</p>
               </div>
             </div>
-            <select id="investmentReturnSelect" class="text-xs border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 px-2 py-1 text-slate-700 dark:text-slate-200">
-              <option value="0.05">Pasar Uang (5%/thn)</option>
-              <option value="0.07" selected>Reksadana (7%/thn)</option>
-              <option value="0.10">Saham/Indeks (10%/thn)</option>
-            </select>
+            <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded font-mono font-bold">
+              Akselerator
+            </span>
           </div>
 
-          <p class="text-xs text-slate-600 dark:text-slate-300">
-            Estimasi nilai aset jika alokasi tabungan bulanan konsisten diinvestasikan:
-          </p>
-
-          <div class="space-y-2.5">
-            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 flex justify-between items-center text-xs">
-              <span class="font-semibold text-emerald-800 dark:text-emerald-300">📅 1 Tahun (12 Bln):</span>
-              <span id="fvYear1" class="font-mono-numbers font-extrabold text-sm text-emerald-900 dark:text-emerald-100">Rp 0</span>
+          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <strong id="capitalGoalName" class="font-bold text-emerald-900 dark:text-emerald-200">Modal Usaha / Laptop</strong>
+              <span id="capitalGoalETA" class="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">Estimasi -- Bulan</span>
             </div>
-            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 flex justify-between items-center text-xs">
-              <span class="font-semibold text-emerald-800 dark:text-emerald-300">📅 3 Tahun (36 Bln):</span>
-              <span id="fvYear3" class="font-mono-numbers font-extrabold text-sm text-emerald-900 dark:text-emerald-100">Rp 0</span>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">Terkumpul: <strong id="capitalGoalSaved" class="font-mono-numbers text-slate-800 dark:text-slate-200">Rp 0</strong></span>
+              <span class="text-slate-500 dark:text-slate-400">Target: <strong id="capitalGoalTarget" class="font-mono-numbers text-slate-800 dark:text-slate-200">Rp 0</strong></span>
             </div>
-            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 flex justify-between items-center text-xs">
-              <span class="font-semibold text-emerald-800 dark:text-emerald-300">📅 5 Tahun (60 Bln):</span>
-              <span id="fvYear5" class="font-mono-numbers font-extrabold text-sm text-emerald-900 dark:text-emerald-100">Rp 0</span>
+            <div class="w-full bg-emerald-200 dark:bg-emerald-900 h-2 rounded-full overflow-hidden">
+              <div id="capitalGoalProgress" class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
 
-          <p class="text-[11px] text-slate-400 dark:text-slate-500">
-            *Dihitung dengan rumus matematika anuitas masa depan: FV = PMT &times; [((1+r/12)^n - 1) / (r/12)].
-          </p>
+          <!-- Compound Interest Projections -->
+          <div class="space-y-1.5 pt-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-600 dark:text-slate-300 font-semibold">Proyeksi Investasi (FV):</span>
+              <select id="investmentReturnSelect" class="text-[11px] border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 px-1 py-0.5 text-slate-700 dark:text-slate-200">
+                <option value="0.05">Pasar Uang (5%)</option>
+                <option value="0.07" selected>Reksadana (7%)</option>
+                <option value="0.10">Saham (10%)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <span class="text-[10px] text-slate-500 block">1 Tahun</span>
+                <span id="fvYear1" class="font-mono-numbers font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">Rp 0</span>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <span class="text-[10px] text-slate-500 block">3 Tahun</span>
+                <span id="fvYear3" class="font-mono-numbers font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">Rp 0</span>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <span class="text-[10px] text-slate-500 block">5 Tahun</span>
+                <span id="fvYear5" class="font-mono-numbers font-bold text-emerald-600 dark:text-emerald-400 text-[11px]">Rp 0</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 3: Social & Zakat Nisab Insights -->
+        <!-- Card 3: Evaluasi Karier & Perbandingan Tempat Kerja -->
         <div class="glass-panel rounded-3xl p-6 border shadow-sm space-y-4">
           <div class="flex items-center gap-2">
-            <span class="text-2xl p-2 rounded-xl bg-purple-100 dark:bg-purple-950/40 text-purple-600">🤝</span>
+            <span class="text-2xl p-2 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-600">📈</span>
             <div>
-              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Sosial, Kebaikan & Zakat</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Bakti orang tua, zakat & sedekah</p>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Evaluasi Karier & Gaji</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Bahan perbandingan & target realistis</p>
             </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Rata-Rata Gaji:</span>
+              <span id="careerAvgSalary" class="font-extrabold font-mono-numbers text-slate-900 dark:text-white text-sm">Rp 0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Pertumbuhan:</span>
+              <span id="careerGrowthRate" class="font-extrabold font-mono-numbers text-emerald-600 text-sm">+0%</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-36 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[10px] text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-1 px-2">Bulan</th>
+                  <th class="py-1 px-2">Tempat Kerja</th>
+                  <th class="py-1 px-2 text-right">Gaji Bersih</th>
+                  <th class="py-1 px-2">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="careerHistoryTableBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
           </div>
 
           <div id="zakatInsightBanner">
-            <!-- Dynamic zakat calculation banner injected here -->
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 text-xs space-y-1.5">
-            <strong class="text-slate-800 dark:text-slate-200 font-bold block">💡 Saran Pembagian Pos Kebaikan:</strong>
-            <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 text-[11px]">
-              <li><strong>Bakti Orang Tua:</strong> 50% - 70% dari pos sosial (meringankan beban sandwich generation).</li>
-              <li><strong>Zakat / Sedekah Wajib:</strong> 2.5% dari gaji jika telah melampaui nisab.</li>
-              <li><strong>Dana Sosial & Kemanusiaan:</strong> Sumbangan warga, duka cita, atau kado pernikahan teman.</li>
-            </ul>
+            <!-- Rendered dynamically -->
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- 5. EXPENSES TRACKER TABLE -->
+    <!-- 6. EXPENSES TRACKER TABLE -->
     <section class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -452,7 +548,7 @@
 
         <div class="flex items-center gap-2">
           <button onclick="clearAllExpenses()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 border border-rose-200 dark:border-rose-900 transition-colors">
-            Reset Data Pengeluaran
+            Reset Pengeluaran
           </button>
           <button onclick="openAddExpenseModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors flex items-center gap-1">
             <span>+</span> Tambah Pengeluaran
@@ -479,14 +575,14 @@
       </div>
     </section>
 
-    <!-- 6. DATA BACKUP & INTEGRITY SECTION -->
+    <!-- 7. DATA BACKUP & INTEGRITY SECTION -->
     <section class="glass-panel rounded-3xl p-6 border shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
       <div class="space-y-1">
         <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
           <span>💾</span> Backup & Sinkronisasi Data Mandiri
         </h4>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          Data tersimpan aman di browser Anda (Local Storage). Anda dapat mengekspor atau memulihkannya kapan saja.
+          Data tersimpan aman di browser Anda (Local Storage) dan dapat diekspor kapan saja.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -503,7 +599,7 @@
     <!-- ================= FOOTER ================= -->
     <footer class="pt-6 pb-12 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
       <p class="font-semibold text-slate-700 dark:text-slate-300">
-        GajiPintar ID &copy; 2026 &mdash; Aplikasi Alokasi Anggaran Cerdas Sesuai Regulasi Matematika Finansial
+        GajiPintar ID &copy; 2026 &mdash; Model Finansial Tunggal Terpadu Berbasis Matematika Keuangan
       </p>
       <p class="text-[11px]">
         Dirancang memenuhi kriteria: Kesiapan Pakai (40%), UI/UX & Kerapian (30%), Kompleksitas Teknis Kejuruan (30%).
@@ -526,22 +622,30 @@
         <div>
           <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Pos Anggaran:</label>
           <select id="modalExpenseCategory" class="w-full text-xs sm:text-sm font-medium p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
-            <option value="needs">🏠 Kebutuhan Pokok</option>
-            <option value="savings">📈 Tabungan & Investasi</option>
+            <option value="needs">🏠 Kebutuhan Pokok (Terisolasi)</option>
+            <option value="savings">📈 Tabungan & Modal Usaha</option>
             <option value="wants">☕ Jajan & Gaya Hidup</option>
-            <option value="emergency">🛡️ Dana Darurat</option>
+            <option value="emergency">🛡️ Dana Darurat (Vault Lock)</option>
             <option value="social">🤝 Sosial, Keluarga & Kebaikan</option>
           </select>
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Keterangan / Nama Pengeluaran:</label>
-          <input type="text" id="modalExpenseName" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Belanja beras & lauk / Kopi santai" />
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Keterangan Pengeluaran:</label>
+          <input type="text" id="modalExpenseName" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Beras & Sayur / Kopi / Bensin" />
         </div>
 
         <div>
           <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Nominal (Rp):</label>
           <input type="text" id="modalExpenseAmount" class="w-full text-sm font-bold font-mono-numbers p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="150.000" />
+        </div>
+
+        <!-- Checkbox Bocor Halus -->
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center gap-2">
+          <input type="checkbox" id="modalIsMicroLeak" class="w-4 h-4 text-amber-600 rounded">
+          <label for="modalIsMicroLeak" class="text-xs text-amber-900 dark:text-amber-200 font-semibold cursor-pointer">
+            Tandai sebagai Bocor Halus (Kopi / Snack / Top-up / Biaya Admin)
+          </label>
         </div>
       </div>
 
@@ -551,6 +655,48 @@
         </button>
         <button onclick="submitExpenseFromModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
           Simpan Pengeluaran
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD INCOME SOURCE ================= -->
+  <div id="incomeSourceModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h4 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <span>💼</span> Tambah Sumber Pemasukan
+        </h4>
+        <button onclick="closeAddIncomeModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Nama Tempat Kerja / Pekerjaan:</label>
+          <input type="text" id="modalIncomeName" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Contoh: Freelance Desain / Lembur / Tempat Kerja B" />
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Jenis Pemasukan:</label>
+          <select id="modalIncomeType" class="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+            <option value="primary">Gaji Pokok Utama</option>
+            <option value="side_job" selected>Pekerjaan Sampingan / Freelance</option>
+            <option value="bonus">Bonus / Insentif / Lembur</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Nominal Bersih (Rp):</label>
+          <input type="text" id="modalIncomeAmount" class="w-full text-sm font-bold font-mono-numbers p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="1.500.000" />
+        </div>
+      </div>
+
+      <div class="pt-3 flex gap-2 justify-end">
+        <button onclick="closeAddIncomeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Batal
+        </button>
+        <button onclick="submitIncomeFromModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
+          Simpan Pemasukan
         </button>
       </div>
     </div>
@@ -568,8 +714,8 @@
       </div>
 
       <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-        <strong class="font-bold flex items-center gap-1.5">📌 Ketentuan Pengujian & Aturan Mutlak:</strong>
-        <p>Aplikasi ini dapat langsung dipakai tanpa login ("Tanpa login - langsung pakai") agar memudahkan penguji. Anda juga bisa mengaktifkan proteksi PIN 4 digit jika ingin menyimpan data dengan aman.</p>
+        <strong class="font-bold flex items-center gap-1.5">📌 Aturan Mutlak Pengujian:</strong>
+        <p>Aplikasi dapat langsung digunakan tanpa login ("Tanpa login - langsung pakai"). PIN 4 digit ini disediakan untuk mengamankan data dan dipakai jika ingin memperbarui revisi karya.</p>
       </div>
 
       <div class="space-y-4">
@@ -634,7 +780,7 @@
     </div>
   </div>
 
-  <!-- Inline Helper Scripts for PIN Modal -->
+  <!-- Inline Helper Scripts for Modals -->
   <script>
     function openPinSettingsModal() {
       const modal = document.getElementById('pinSettingsModal');
@@ -662,7 +808,7 @@
       const pinInput = document.getElementById('settingsNewPin');
       const val = pinInput ? pinInput.value.trim() : '1234';
       if (val.length !== 4 || isNaN(val)) {
-        alert('PIN harus terdiri dari tepat 4 angka numerik!');
+        alert('PIN harus terdiri dari tepat 4 digit angka!');
         return;
       }
       state.pin = val;
@@ -687,7 +833,7 @@
     }
   </script>
 
-  <!-- Application Logic -->
+  <!-- Application Engine -->
   <script src="app.js"></script>
 </body>
 </html>
