@@ -234,19 +234,64 @@ function updateEffectivePercentages() {
 }
 
 /**
- * Calculate Rupiah amounts for each pos
+ * Calculate Rupiah amounts for each pos using Largest Remainder Method (Hare-Niemeyer Algorithm)
+ * Menjamin 100% presisi akurasi pas & pasti:
+ * Total alokasi 5 pos SELALU sama persis dengan Gaji Bersih (Selisih = Rp 0).
  */
 function getCalculatedAllocations() {
   updateEffectivePercentages();
-  const res = {};
-  for (const key of Object.keys(CATEGORIES)) {
-    const pct = state.percentages[key] || 0;
-    const nominal = Math.round((state.salary * pct) / 100);
-    res[key] = {
-      percentage: pct,
-      nominal: nominal
-    };
+  const keys = Object.keys(CATEGORIES);
+  const totalPercentage = keys.reduce((sum, k) => sum + (state.percentages[k] || 0), 0);
+
+  if (state.salary <= 0 || totalPercentage <= 0) {
+    const res = {};
+    keys.forEach(k => {
+      res[k] = {
+        percentage: state.percentages[k] || 0,
+        nominal: 0,
+        exactFloat: 0
+      };
+    });
+    return res;
   }
+
+  // 1. Hitung nilai desimal eksak dan nilai dasar bulat kebawah (floor)
+  const items = keys.map(k => {
+    const pct = state.percentages[k] || 0;
+    const exactNominal = (state.salary * pct) / (totalPercentage > 0 ? totalPercentage : 100);
+    const floorNominal = Math.floor(exactNominal);
+    const remainder = exactNominal - floorNominal;
+    return {
+      key: k,
+      percentage: pct,
+      exactNominal,
+      floorNominal,
+      remainder
+    };
+  });
+
+  // 2. Hitung jumlah dasar dan selisih pembulatan (discrepancy)
+  const floorSum = items.reduce((sum, item) => sum + item.floorNominal, 0);
+  let discrepancy = Math.round(state.salary - floorSum);
+
+  // 3. Urutkan berdasarkan sisa desimal terbesar (Largest Remainder)
+  items.sort((a, b) => b.remainder - a.remainder);
+
+  // 4. Bagikan selisih Rp 1 per Rp 1 secara adil ke sisa desimal terbesar
+  for (let i = 0; i < discrepancy; i++) {
+    items[i % items.length].floorNominal += 1;
+  }
+
+  // 5. Kembalikan mapping hasil alokasi presisi
+  const res = {};
+  items.forEach(item => {
+    res[item.key] = {
+      percentage: item.percentage,
+      nominal: item.floorNominal,
+      exactFloat: item.exactNominal
+    };
+  });
+
   return res;
 }
 
@@ -540,6 +585,22 @@ function updateUI() {
     } else {
       tierBadge.innerHTML = `<span class="bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">👑 Tier 4: High Net Worth / Freedom</span>`;
       tierSummary.textContent = 'Porsi Kebutuhan ditekan ke 30%, sementara porsi Investasi mendominasi 40% untuk memaksimalkan passive income dan warisan jangka panjang.';
+    }
+  }
+
+  // 3b. Update Mathematical Precision & Accuracy Reconciliation
+  const sum5Pos = Object.values(allocations).reduce((sum, item) => sum + item.nominal, 0);
+  const selisihRupiah = state.salary - sum5Pos;
+  const accTotalEl = document.getElementById('accuracyTotalNominal');
+  const accDeltaEl = document.getElementById('accuracyDelta');
+  if (accTotalEl) accTotalEl.textContent = formatRupiah(sum5Pos);
+  if (accDeltaEl) {
+    if (selisihRupiah === 0) {
+      accDeltaEl.textContent = 'Rp 0 (Pas & Pasti)';
+      accDeltaEl.className = 'font-bold font-mono-numbers text-emerald-600 dark:text-emerald-400';
+    } else {
+      accDeltaEl.textContent = formatRupiah(selisihRupiah);
+      accDeltaEl.className = 'font-bold font-mono-numbers text-rose-600 dark:text-rose-400';
     }
   }
 
