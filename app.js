@@ -662,7 +662,6 @@ function updatePresetButtonStyles() {
 function updateCustomSlidersUI() {
   const container = document.getElementById('customSlidersList');
   if (!container) return;
-  container.innerHTML = '';
 
   const total = Object.values(state.customPercentages).reduce((a, b) => a + b, 0);
 
@@ -676,6 +675,20 @@ function updateCustomSlidersUI() {
     }
   }
 
+  // If already built, just update values so slider drag isn't interrupted
+  const existingSliders = container.querySelectorAll('input[type="range"]');
+  if (existingSliders.length === Object.keys(CATEGORIES).length) {
+    Object.keys(CATEGORIES).forEach(key => {
+      const val = state.customPercentages[key] || 0;
+      const label = document.getElementById(`sliderVal_${key}`);
+      const input = document.getElementById(`sliderInput_${key}`);
+      if (label) label.textContent = `${val}%`;
+      if (input && document.activeElement !== input) input.value = val;
+    });
+    return;
+  }
+
+  container.innerHTML = '';
   Object.keys(CATEGORIES).forEach(key => {
     const cat = CATEGORIES[key];
     const val = state.customPercentages[key] || 0;
@@ -689,7 +702,7 @@ function updateCustomSlidersUI() {
         </span>
         <span class="font-mono-numbers font-bold text-gray-700 dark:text-gray-300" id="sliderVal_${key}">${val}%</span>
       </div>
-      <input type="range" min="0" max="100" step="1" value="${val}"
+      <input type="range" id="sliderInput_${key}" min="0" max="100" step="1" value="${val}"
         oninput="handleSliderChange('${key}', this.value)"
         class="w-full accent-emerald-500 cursor-pointer" />
     `;
