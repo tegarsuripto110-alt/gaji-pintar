@@ -689,6 +689,35 @@ function renderCharts() {
 // UI CONTROLLER & RENDERING
 // =========================================================================
 
+function triggerHitungPembagianDana() {
+  const salaryInput = document.getElementById('salaryInput');
+  const val = parseRupiahInput(salaryInput ? salaryInput.value : 0);
+  
+  if (val <= 0) {
+    alert('Harap masukkan nominal penghasilan bulanan Anda terlebih dahulu.');
+    if (salaryInput) salaryInput.focus();
+    return;
+  }
+
+  state.salary = val;
+  if (state.incomeSources && state.incomeSources.length > 0) {
+    state.incomeSources[0].amount = val;
+  }
+
+  playSound('success');
+  updateUI();
+
+  // Scroll smoothly to detail pembagian section with highlight
+  const detailSection = document.getElementById('detailPembagianSection');
+  if (detailSection) {
+    detailSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    detailSection.classList.add('ring-4', 'ring-emerald-500/30', 'rounded-3xl');
+    setTimeout(() => {
+      detailSection.classList.remove('ring-4', 'ring-emerald-500/30');
+    }, 2500);
+  }
+}
+
 function updateUI() {
   const allocations = getCalculatedAllocations();
   const pcts = computeUnifiedPercentages();
@@ -702,32 +731,107 @@ function updateUI() {
   // 2. Render Status Fase Finansial Terpadu
   renderUnifiedPhaseBanner(allocations);
 
-  // 3. Render 5 Cards Pos Keuangan
+  // 3. Render Master Allocation Table (Detail Bersih & Tuntas)
+  renderMasterAllocationTable(allocations);
+
+  // 4. Render 5 Cards Pos Keuangan
   renderAllocationCards(allocations);
 
-  // 4. Update Rekonsiliasi Matematika Pas & Pasti
+  // 5. Update Rekonsiliasi Matematika Pas & Pasti
   renderAccuracyReconciliation(allocations);
 
-  // 5. Update Solusi Jangka Pendek: Radar Bocor Halus
+  // 6. Update Solusi Jangka Pendek: Radar Bocor Halus
   renderLeakageRadar(allocations.wants.nominal);
 
-  // 6. Update Solusi Jangka Pendek: Multi-Income Stream List
+  // 7. Update Solusi Jangka Pendek: Multi-Income Stream List
   renderIncomeSourcesList();
 
-  // 7. Update Solusi Jangka Panjang: Emergency Vault & Capital Goals
+  // 8. Update Solusi Jangka Panjang: Emergency Vault & Capital Goals
   renderLongTermSolutions(allocations);
 
-  // 8. Update Solusi Jangka Panjang: Evaluasi Karier & Multi-Tempat Kerja
+  // 9. Update Solusi Jangka Panjang: Evaluasi Karier & Multi-Tempat Kerja
   renderCareerAnalytics();
 
-  // 9. Update Tabel Pengeluaran
+  // 10. Update Tabel Pengeluaran
   renderExpenseTable();
 
-  // 10. Update Charts
+  // 11. Update Charts
   renderCharts();
 
-  // 11. Simpan State
+  // 12. Simpan State
   saveState();
+}
+
+/**
+ * Render Master Allocation Table (Langkah 3: Detail Pembagian Dana Bersih & Tuntas)
+ */
+function renderMasterAllocationTable(allocations) {
+  const tbody = document.getElementById('masterAllocationTableBody');
+  const footerSalaryEl = document.getElementById('tableFooterTotalSalary');
+  const badgeEl = document.getElementById('tableTotalVerifiedBadge');
+
+  if (footerSalaryEl) footerSalaryEl.textContent = formatRupiah(state.salary);
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  const radar = calculateLeakageRadar(allocations.wants.nominal);
+
+  const detailsMap = {
+    needs: {
+      peruntukan: 'Pangan pokok, sewa tempat tinggal/kost, cicilan wajib, listrik, air, dan transportasi kerja.',
+      actionPlan: 'Pindahkan ke rekening operasional belanja pokok. Terisolasi ketat dari pos jajan harian.'
+    },
+    savings: {
+      peruntukan: 'Akumulasi modal usaha mandiri, upgrade alat kerja/laptop, reksadana, pasar modal, dan emas.',
+      actionPlan: 'Transfer langsung ke rekening investasi / modal bisnis. Jangan dicampur uang belanja rutin.'
+    },
+    emergency: {
+      peruntukan: 'Brankas likuiditas cadangan untuk musibah medis, servis mendadak, atau kehilangan nafkah.',
+      actionPlan: 'Kunci di rekening bank terpisah tanpa kartu debit. Hanya ditarik saat kondisi darurat.'
+    },
+    social: {
+      peruntukan: 'Nafkah bulanan orang tua (sandwich generation), zakat profesi BAZNAS (2.5%), infak & sedekah.',
+      actionPlan: 'Kirimkan uang orang tua & tunaikan zakat di awal hari gajian agar tidak terpakai konsumtif.'
+    },
+    wants: {
+      peruntukan: 'Kuliner santai, ngopi, nonton film, hobi, rekreasi, dan self-reward terencana.',
+      actionPlan: `Bagi rata kuota jajan harian (${formatRupiah(radar.dailySafeBurnRate)}/hari). Pantau radar bocor halus.`
+    }
+  };
+
+  Object.keys(CATEGORIES).forEach(key => {
+    const cat = CATEGORIES[key];
+    const alloc = allocations[key];
+    const meta = detailsMap[key];
+
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors';
+    tr.innerHTML = `
+      <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
+        <span class="p-2 rounded-xl ${cat.bgLight} ${cat.text} text-lg shadow-sm">${cat.icon}</span>
+        <div>
+          <span class="block">${cat.name}</span>
+          <span class="text-[10px] font-normal text-slate-400 sm:hidden">${alloc.percentage}% dari gaji</span>
+        </div>
+      </td>
+      <td class="py-3.5 px-3 text-center font-mono-numbers font-bold text-slate-700 dark:text-slate-300">
+        <span class="px-2.5 py-1 rounded-full ${cat.bgLight} ${cat.text} text-xs font-mono font-bold">
+          ${alloc.percentage}%
+        </span>
+      </td>
+      <td class="py-3.5 px-4 text-right font-mono-numbers font-extrabold text-slate-900 dark:text-white text-sm sm:text-base whitespace-nowrap">
+        ${formatRupiah(alloc.nominal)}
+      </td>
+      <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs">
+        ${meta.peruntukan}
+      </td>
+      <td class="py-3.5 px-4 text-xs text-emerald-700 dark:text-emerald-300 font-semibold leading-relaxed max-w-xs">
+        ${meta.actionPlan}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
 
 /**
