@@ -113,23 +113,10 @@
             </p>
           </div>
 
-          <!-- Workflow Indicator -->
-          <div class="grid grid-cols-3 gap-2 py-1 text-center text-[11px] font-bold">
-            <div class="p-2 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center justify-center gap-1">
-              <span>1️⃣</span> <span>Isi Penghasilan</span>
-            </div>
-            <div class="p-2 rounded-xl bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-300 dark:border-teal-800 flex items-center justify-center gap-1 animate-pulse">
-              <span>2️⃣</span> <span>Klik Bagi Dana</span>
-            </div>
-            <div class="p-2 rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300 dark:border-blue-800 flex items-center justify-center gap-1">
-              <span>3️⃣</span> <span>Hasil Bersih & Tuntas</span>
-            </div>
-          </div>
-
           <!-- Currency Input Field -->
           <div class="space-y-2">
             <label for="salaryInput" class="text-sm font-bold text-slate-800 dark:text-slate-200 block">
-              Langkah 1: Masukkan Nominal Penghasilan Bulanan Anda (Rp):
+              Masukkan Nominal Penghasilan Bulanan Anda (Rp):
             </label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -139,15 +126,15 @@
                 type="text"
                 id="salaryInput"
                 class="w-full pl-14 pr-4 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-extrabold text-2xl sm:text-3xl font-mono-numbers focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-inner"
-                placeholder="Contoh: 5.000.000"
+                placeholder="ISI NOMINAL"
               />
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Ketikkan total penghasilan bersih bulanan Anda (bisa nominal UMR, menengah, maupun profesional).
+              Ketikkan total penghasilan bersih bulanan Anda untuk pembagian dana yang mengutamakan tabungan & dana darurat.
             </p>
           </div>
 
-          <!-- TOMBOL UTAMA: KLIK PEMBAGIAN DANA (LANGKAH 2) -->
+          <!-- TOMBOL UTAMA: KLIK PEMBAGIAN DANA -->
           <div class="pt-2">
             <button
               id="btnHitungPembagian"
@@ -155,11 +142,11 @@
               class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-500/25 hover:shadow-2xl hover:shadow-emerald-500/35 transition-all transform active:scale-[0.99] flex items-center justify-center gap-3 cursor-pointer group"
             >
               <span class="text-2xl group-hover:scale-125 transition-transform">⚡</span>
-              <span>Langkah 2: Klik Pembagian Dana</span>
+              <span>Klik Pembagian Dana</span>
               <span class="text-xl group-hover:translate-x-1.5 transition-transform">➔</span>
             </button>
             <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-              Sistem akan memproses pembagian ke 5 pos secara matematis, presisi, bersih, dan tuntas (Selisih = Rp 0).
+              Sistem memprioritaskan tabungan & dana darurat dengan nominal terbesar, bersih, dan tuntas (Selisih = Rp 0).
             </p>
           </div>
         </div>
@@ -208,103 +195,14 @@
       </div>
     </section>
 
-    <!-- 2. SOLUSI JANGKA PENDEK (1–3 BULAN PERTAMA) -->
-    <section class="space-y-4">
-      <div class="border-b border-slate-200 dark:border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-            ⚡ Solusi Jangka Pendek (1–3 Bulan Pertama)
-          </span>
-          <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">
-            Radar Bocor Halus & Penjaga Volatilitas Gaji
-          </h3>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openAddMicroLeakModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1">
-            <span>⚡</span> + Catat Bocor Halus
-          </button>
-          <button onclick="openAddIncomeModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1">
-            <span>💼</span> + Sumber Pemasukan
-          </button>
-        </div>
-      </div>
-
-      <!-- Leakage Alert Banner (Conditional) -->
-      <div id="radarAlertBanner" class="hidden"></div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        
-        <!-- Radar Widget: Safe Daily Allowance -->
-        <div class="glass-panel rounded-2xl p-5 border border-amber-200 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-950/20 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-              <span>☕</span> Kuota Jajan Aman Harian
-            </span>
-            <span id="radarRemainingDays" class="text-[10px] bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-100 px-2 py-0.5 rounded font-mono font-bold">
-              -- Hari Lagi
-            </span>
-          </div>
-          <div class="space-y-1">
-            <div id="radarDailyAllowance" class="text-2xl font-extrabold font-mono-numbers text-amber-900 dark:text-amber-100">
-              Rp 0 / hari
-            </div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300">
-              Batas aman jajan per hari agar pos Kebutuhan Pokok beras & tempat tinggal tidak terganggu.
-            </p>
-          </div>
-        </div>
-
-        <!-- Radar Widget: Micro-Leaks Summary -->
-        <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <span>🔍</span> Detektor Pengeluaran Kecil
-            </span>
-            <span id="radarMicroCount" class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded font-mono font-bold">
-              0 Transaksi
-            </span>
-          </div>
-          <div class="space-y-1">
-            <div id="radarMicroTotal" class="text-2xl font-extrabold font-mono-numbers text-slate-900 dark:text-white">
-              Rp 0
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
-              Total terakumulasi dari kopi, cemilan, top-up e-wallet, dan biaya admin bank.
-            </p>
-          </div>
-        </div>
-
-        <!-- Radar Widget: Multi-Income Stream Summary -->
-        <div class="glass-panel rounded-2xl p-5 border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/20 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
-              <span>🛡️</span> Buffer Volatilitas Gaji
-            </span>
-            <span class="text-[10px] bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-100 px-2 py-0.5 rounded font-mono font-bold">
-              Multi-Sumber
-            </span>
-          </div>
-          <div class="space-y-1">
-            <div class="text-xs text-slate-600 dark:text-slate-300">
-              Gaji naik-turun tetap aman. Saat pemasukan lebih kecil, model otomatis mengutamakan kebutuhan pokok tanpa membuat panik.
-            </div>
-            <div id="incomeSourcesContainer" class="space-y-1.5 pt-1">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 3. DETAIL PEMBAGIAN DANA SECARA JELAS (BERSIH & TUNTAS) -->
+    <!-- DETAIL PEMBAGIAN DANA SECARA JELAS (BERSIH & TUNTAS) -->
     <section id="detailPembagianSection" class="space-y-6 pt-2 transition-all duration-300">
       
       <!-- Section Header -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-            <span>✅</span> Langkah 3: Hasil Pembagian Dana Bersih & Tuntas
+            <span>✅</span> Hasil Pembagian Dana Bersih & Tuntas
           </span>
           <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
             <span>📋</span> Lembar Rekapitulasi Rincian 5 Pos Anggaran
@@ -710,14 +608,6 @@
         <div>
           <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Nominal (Rp):</label>
           <input type="text" id="modalExpenseAmount" class="w-full text-sm font-bold font-mono-numbers p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="150.000" />
-        </div>
-
-        <!-- Checkbox Bocor Halus -->
-        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center gap-2">
-          <input type="checkbox" id="modalIsMicroLeak" class="w-4 h-4 text-amber-600 rounded">
-          <label for="modalIsMicroLeak" class="text-xs text-amber-900 dark:text-amber-200 font-semibold cursor-pointer">
-            Tandai sebagai Bocor Halus (Kopi / Snack / Top-up / Biaya Admin)
-          </label>
         </div>
       </div>
 

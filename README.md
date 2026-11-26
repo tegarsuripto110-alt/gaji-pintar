@@ -1,7 +1,7 @@
 # 💰 GajiPintar ID — Model Finansial Tunggal Terpadu
 
 > **Sistem Alokasi Anggaran Cerdas & Otomatis Berbasis Model Matematika Adaptif**  
-> *Menyatukan seluruh model alokasi ke dalam SATU MODEL FINANSIAL TERPADU yang otomatis merespons fluktuasi penghasilan, membasmi bocor halus, mengamankan dana darurat bertahap, mengembangkan modal usaha, serta menyediakan data evaluasi karier.*
+> *Memprioritaskan penyisihan dana dimulai dari yang terpenting dengan nominal terbesar (mengutamakan Tabungan & Modal dan Dana Darurat), mengamankan dana darurat bertahap, mengembangkan modal usaha, serta menyediakan data evaluasi karier.*
 
 ---
 
@@ -47,20 +47,18 @@ flowchart TD
 
 ### 1. Dampak Jangka Pendek (1–3 Bulan Pertama)
 
-* **Bocor Halus Terdeteksi Sejak Awal:**
-  - **Radar Detektor Bocor Halus**: Mengidentifikasi pengeluaran mikro (kopi, snack, top-up e-wallet/game, biaya admin bank $\le \text{Rp } 50.000$).
-  - **Safe Daily Allowance**: Menghitung kuota jajan aman per hari secara real-time:
-    $$\text{Kuota Jajan per Hari} = \frac{\text{Sisa Saldo Pos Jajan}}{\text{Sisa Hari di Bulan Ini}}$$
-  - **Isolasi Dinding Keras (Hard-Wall Isolation)**: Pengeluaran jajan langsung memotong saldo jajan, sehingga tidak akan pernah menggerus uang makan atau biaya tempat tinggal di pos Kebutuhan Pokok.
+* **Prioritas Perlindungan & Tabungan Terbesar:**
+  - **Pay Yourself First**: Alokasi dimulai dari pos terpenting dengan nominal penyisihan terbesar: Tabungan & Modal (#1) dan Dana Darurat (#2).
+  - Pos Kebutuhan Pokok, Urusan Sosial/Keluarga, dan Jajan disesuaikan secara proporsional dan disiplin.
 
 * **Gaji Naik-Turun Tidak Bikin Panik:**
-  - **Buffer Volatilitas Gaji**: Mendukung pencatatan multi-pemasukan (Pekerjaan Utama, Freelance, Lembur/Insentif).
-  - Saat penghasilan sedang turun di bulan sepi, model secara matematis otomatis menurunkan pos jajan dan mengamankan kebutuhan primer agar pekerja tetap tenang tanpa berutang.
+  - **Penyesuaian Adaptif Multi-Sumber**: Mendukung pencatatan berbagai sumber pemasukan.
+  - Saat penghasilan naik-turun, persentase otomatis menyesuaikan batas aman agar kebutuhan pokok dan tabungan tetap terkendali.
 
 * **Kebiasaan Memberi Lebih Terencana:**
   - **Amplop Bakti & Sedekah Terencana (Planned Social Envelope)**:
-  - Bantuan untuk orang tua, kado teman, dan sedekah sudah dialokasikan otomatis sejak hari gajian (bukan diambil mendadak dari uang makan harian).
-  - Terintegrasi dengan kalkulator Zakat Profesi BAZNAS 2.5% jika penghasilan mencapai nisab Rp 8.500.000/bulan.
+  - Bantuan untuk orang tua, kado keluarga, dan sedekah sudah dialokasikan otomatis sejak hari gajian.
+  - Terintegrasi dengan kalkulator Zakat Profesi BAZNAS 2.5% jika penghasilan mencapai nisab.
 
 ---
 

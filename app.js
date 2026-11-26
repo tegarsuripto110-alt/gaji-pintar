@@ -11,18 +11,8 @@
  * 6. Algoritma Rekonsiliasi Hare-Niemeyer (Selisih Rp 0 Pas & Pasti)
  */
 
-// --- 5 POS KEUANGAN UTAMA ---
+// --- 5 POS KEUANGAN UTAMA (DIPRIORITASKAN BERDASARKAN TINGKAT KEPENTINGAN & NOMINAL TERBESAR) ---
 const CATEGORIES = {
-  needs: {
-    id: 'needs',
-    name: 'Kebutuhan Pokok',
-    icon: '🏠',
-    color: '#3b82f6', // Blue
-    bgLight: 'bg-blue-50 dark:bg-blue-950/40',
-    border: 'border-blue-200 dark:border-blue-800',
-    text: 'text-blue-600 dark:text-blue-400',
-    desc: 'Pangan, tempat tinggal, cicilan wajib, listrik, air, transportasi pokok. Terisolasi dari pos jajan.'
-  },
   savings: {
     id: 'savings',
     name: 'Tabungan & Modal',
@@ -31,17 +21,7 @@ const CATEGORIES = {
     bgLight: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-200 dark:border-emerald-800',
     text: 'text-emerald-600 dark:text-emerald-400',
-    desc: 'Akumulasi modal usaha, upgrade alat kerja, reksadana, pasar modal, dan persiapan masa depan.'
-  },
-  wants: {
-    id: 'wants',
-    name: 'Jajan & Gaya Hidup',
-    icon: '☕',
-    color: '#f59e0b', // Amber
-    bgLight: 'bg-amber-50 dark:bg-amber-950/40',
-    border: 'border-amber-200 dark:border-amber-800',
-    text: 'text-amber-600 dark:text-amber-400',
-    desc: 'Kuliner santai, kopi, hobi, streaming, dan self-reward. Terpantau radar bocor halus harian.'
+    desc: 'Prioritas Utama: Akumulasi modal usaha, upgrade alat kerja, reksadana, pasar modal, dan persiapan masa depan.'
   },
   emergency: {
     id: 'emergency',
@@ -51,7 +31,17 @@ const CATEGORIES = {
     bgLight: 'bg-red-50 dark:bg-red-950/40',
     border: 'border-red-200 dark:border-red-800',
     text: 'text-red-600 dark:text-red-400',
-    desc: 'Brankas likuiditas cadangan terlindung gembok (vault lock) untuk musibah dan kebutuhan mendesak.'
+    desc: 'Prioritas Perlindungan: Brankas likuiditas cadangan terlindung gembok (vault lock) untuk musibah dan kebutuhan mendesak.'
+  },
+  needs: {
+    id: 'needs',
+    name: 'Kebutuhan Pokok',
+    icon: '🏠',
+    color: '#3b82f6', // Blue
+    bgLight: 'bg-blue-50 dark:bg-blue-950/40',
+    border: 'border-blue-200 dark:border-blue-800',
+    text: 'text-blue-600 dark:text-blue-400',
+    desc: 'Pangan pokok, tempat tinggal, listrik, air, dan transportasi kerja primer.'
   },
   social: {
     id: 'social',
@@ -62,6 +52,16 @@ const CATEGORIES = {
     border: 'border-purple-200 dark:border-purple-800',
     text: 'text-purple-600 dark:text-purple-400',
     desc: 'Bakti orang tua (sandwich generation), zakat profesi BAZNAS, sedekah, dan sumbangan terencana.'
+  },
+  wants: {
+    id: 'wants',
+    name: 'Jajan & Gaya Hidup',
+    icon: '☕',
+    color: '#f59e0b', // Amber
+    bgLight: 'bg-amber-50 dark:bg-amber-950/40',
+    border: 'border-amber-200 dark:border-amber-800',
+    text: 'text-amber-600 dark:text-amber-400',
+    desc: 'Kuliner santai, kopi, hobi, streaming, dan self-reward terencana.'
   }
 };
 
@@ -82,7 +82,7 @@ let state = {
   // Model Terpadu Preferences & Controls
   isSandwichGeneration: false, // Jika aktif, porsi sosial dinaikkan untuk bakti orang tua
   useFineTune: false,
-  fineTunePercentages: { needs: 50, savings: 20, wants: 10, emergency: 10, social: 10 },
+  fineTunePercentages: { savings: 35, emergency: 25, needs: 25, social: 10, wants: 5 },
   
   // Posisi Finansial
   emergencyMultiplier: 6, // Target 3, 6, 9, atau 12 bulan
@@ -96,7 +96,7 @@ let state = {
     currentSaved: 4200000
   },
 
-  // Transaksi & Bocor Halus
+  // Catatan Transaksi Pengeluaran
   expenses: [],
   
   // Sistem Keamanan
@@ -183,10 +183,12 @@ function playSound(type = 'click') {
 
 /**
  * Menghitung rasio alokasi terpadu secara otomatis dalam SATU MODEL yang utuh:
- * Menggabungkan kondisi:
- * 1. Kurva Penghasilan Maslow (UMR vs Menengah vs Mapan)
- * 2. Status Kesiapan Dana Darurat (Emergency Guard vs Balanced vs F.I.R.E)
- * 3. Kewajiban Bakti & Zakat Nisab
+ * Mengutamakan Tabungan & Modal (Nominal Terbesar) dan Dana Darurat (Kedua Terbesar):
+ * 1. Tabungan & Modal (35% - 50%) - Terpenting & Nominal Terbesar
+ * 2. Dana Darurat (25%) - Prioritas Perlindungan Cadangan
+ * 3. Kebutuhan Pokok (10% - 25%) - Disesuaikan dengan gaji
+ * 4. Urusan Sosial / Keluarga / Kebaikan (10%)
+ * 5. Jajan & Gaya Hidup (5%)
  */
 function computeUnifiedPercentages() {
   if (state.useFineTune) {
@@ -194,89 +196,56 @@ function computeUnifiedPercentages() {
   }
 
   const salary = state.salary || 0;
-  
-  // 1. Tentukan Kebutuhan Pokok Dasar (Base Needs) berdasarkan kurva Maslow
-  let baseNeeds = 50;
+
+  // Logika Prioritas: Tabungan & Modal (Terbesar), Dana Darurat (Kedua Terbesar)
+  let savingsPct = 35;   // Tabungan & Modal: Nominal penyisihan terbesar
+  let emergencyPct = 25; // Dana Darurat: Nominal penyisihan prioritas kedua
+  let needsPct = 25;     // Kebutuhan Pokok
+  let socialPct = 10;    // Urusan Sosial / Keluarga / Kebaikan
+  let wantsPct = 5;      // Jajan & Gaya Hidup
+
   if (salary <= 3500000) {
-    baseNeeds = 65; // Gaji UMR/Survival butuh porsi primer lebih tinggi
+    // Gaji UMR/Entry: Tabungan 35%, Dana Darurat 25%, Kebutuhan 25%, Sosial 10%, Jajan 5%
+    savingsPct = 35;
+    emergencyPct = 25;
+    needsPct = 25;
+    socialPct = 10;
+    wantsPct = 5;
   } else if (salary <= 8000000) {
-    baseNeeds = 50; // Kelas menengah stabil
+    // Gaji Menengah: Tabungan 40%, Dana Darurat 25%, Kebutuhan 20%, Sosial 10%, Jajan 5%
+    savingsPct = 40;
+    emergencyPct = 25;
+    needsPct = 20;
+    socialPct = 10;
+    wantsPct = 5;
   } else if (salary <= 20000000) {
-    baseNeeds = 40; // Kelas menengah atas
+    // Gaji Menengah Atas: Tabungan 45%, Dana Darurat 25%, Kebutuhan 15%, Sosial 10%, Jajan 5%
+    savingsPct = 45;
+    emergencyPct = 25;
+    needsPct = 15;
+    socialPct = 10;
+    wantsPct = 5;
   } else {
-    baseNeeds = 30; // High Net Worth
-  }
-
-  // 2. Evaluasi Ketahanan Dana Darurat (Emergency Runway Ratio)
-  // Menghitung berapa bulan pengeluaran pokok yang sudah terlindungi
-  const estimatedMonthlyNeeds = (salary * baseNeeds) / 100;
-  const emergencyMonthsRunway = estimatedMonthlyNeeds > 0 ? (state.currentEmergencyFund / estimatedMonthlyNeeds) : 0;
-
-  let emergencyPct = 10;
-  let savingsPct = 20;
-  let wantsPct = 10;
-  let socialPct = 10;
-
-  // Porsi Sosial, Keluarga & Kebaikan secara proporsional:
-  // Mengintegrasikan bakti orang tua, zakat profesi BAZNAS 2.5%, dan sedekah
-  if (salary <= 3500000) {
-    socialPct = 5; // Proporsi aman agar kebutuhan primer UMR tidak terganggu
-  } else {
-    socialPct = 10; // Standar seimbang 10% untuk bakti orang tua, zakat, & donasi
-  }
-
-  // --- LOGIKA PENENTUAN FASE TERPADU (EMERGENCY FIRST -> BALANCED -> F.I.R.E) ---
-  if (emergencyMonthsRunway < 3) {
-    // FASE 1: EMERGENCY GUARD (Prioritas Dana Darurat jika belum aman 3 bulan)
-    if (salary <= 3500000) {
-      emergencyPct = 15;
-      savingsPct = 5;
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    } else {
-      emergencyPct = 20; // Pompa dana darurat hingga 20%
-      savingsPct = 10;
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    }
-  } else if (emergencyMonthsRunway >= 3 && emergencyMonthsRunway < 6) {
-    // FASE 2: BALANCED STABILITY (Bantalan aman sudah ada, seimbangkan pertumbuhan)
-    emergencyPct = 10;
-    if (salary <= 3500000) {
-      savingsPct = 10;
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    } else if (salary <= 8000000) {
-      savingsPct = 20;
-      wantsPct = Math.max(10, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    } else {
-      savingsPct = 25;
-      wantsPct = Math.max(10, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    }
-  } else {
-    // FASE 3: F.I.R.E & ACCELERATION (Dana darurat sudah penuh >= 6 bulan, alihkan surplus ke investasi modal)
-    emergencyPct = 5; // Hanya perawatan cadangan
-    if (salary <= 8000000) {
-      savingsPct = 30; // Pompa modal & tabungan
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    } else if (salary <= 20000000) {
-      savingsPct = 35;
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    } else {
-      savingsPct = 45; // Agresif kebebasan finansial
-      wantsPct = Math.max(5, 100 - baseNeeds - emergencyPct - savingsPct - socialPct);
-    }
+    // Gaji Eksekutif: Tabungan 50%, Dana Darurat 25%, Kebutuhan 10%, Sosial 10%, Jajan 5%
+    savingsPct = 50;
+    emergencyPct = 25;
+    needsPct = 10;
+    socialPct = 10;
+    wantsPct = 5;
   }
 
   // Normalisasi agar total tepat 100%
-  const currentTotal = baseNeeds + savingsPct + wantsPct + emergencyPct + socialPct;
+  const currentTotal = savingsPct + emergencyPct + needsPct + socialPct + wantsPct;
   if (currentTotal !== 100) {
-    wantsPct += (100 - currentTotal);
+    needsPct += (100 - currentTotal);
   }
 
   return {
-    needs: Math.max(0, baseNeeds),
     savings: Math.max(0, savingsPct),
-    wants: Math.max(0, wantsPct),
     emergency: Math.max(0, emergencyPct),
-    social: Math.max(0, socialPct)
+    needs: Math.max(0, needsPct),
+    social: Math.max(0, socialPct),
+    wants: Math.max(0, wantsPct)
   };
 }
 
@@ -339,61 +308,11 @@ function getCalculatedAllocations() {
 }
 
 // =========================================================================
-// SOLUSI JANGKA PENDEK (1–3 BULAN PERTAMA)
+// PENGELOLA SUMBER PEMASUKAN & VOLATILITAS GAJI
 // =========================================================================
 
 /**
- * 1. RADAR DETEKTOR BOCOR HALUS (Micro-Expense Leakage Detector)
- * Menghitung kuota jajan aman per hari agar pengeluaran receh tidak menggerus kebutuhan pokok.
- */
-function calculateLeakageRadar(wantsAllocationNominal) {
-  // Saring transaksi pos jajan
-  const wantsExpenses = state.expenses.filter(e => e.category === 'wants');
-  const spentWants = wantsExpenses.reduce((sum, e) => sum + e.amount, 0);
-  const remainingWants = Math.max(0, wantsAllocationNominal - spentWants);
-
-  // Hitung jumlah transaksi bocor halus (micro-leaks: <= Rp 50.000 atau ditandai)
-  const microLeaks = wantsExpenses.filter(e => e.isMicroLeak || e.amount <= 50000);
-  const totalMicroLeaksAmount = microLeaks.reduce((sum, e) => sum + e.amount, 0);
-
-  // Hitung sisa hari dalam bulan berjalan
-  const now = new Date();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const currentDay = now.getDate();
-  const remainingDays = Math.max(1, (daysInMonth - currentDay) + 1);
-
-  // Kuota jajan aman per hari
-  const dailySafeBurnRate = Math.floor(remainingWants / remainingDays);
-
-  // Persentase pemakaian
-  const spentPercent = wantsAllocationNominal > 0 ? Math.round((spentWants / wantsAllocationNominal) * 100) : 0;
-  
-  // Status burn rate
-  let status = 'safe'; // safe | warning | danger
-  let message = 'Pemakaian jajan masih dalam kuota aman.';
-  if (spentPercent > 80 && remainingDays > 7) {
-    status = 'danger';
-    message = 'Waspada bocor halus! Kuota jajan sudah terpakai >80% padahal masih ada ' + remainingDays + ' hari.';
-  } else if (spentPercent > 50 && remainingDays > 15) {
-    status = 'warning';
-    message = 'Pengeluaran jajan melaju cepat di awal bulan. Jaga pengeluaran kopi & cemilan harian.';
-  }
-
-  return {
-    spentWants,
-    remainingWants,
-    spentPercent,
-    dailySafeBurnRate,
-    remainingDays,
-    microLeaksCount: microLeaks.length,
-    totalMicroLeaksAmount,
-    status,
-    message
-  };
-}
-
-/**
- * 2. MULTI-INCOME STREAM & VOLATILITY BUFFER
+ * MULTI-INCOME STREAM & VOLATILITY BUFFER
  * Menghitung total gaji dari berbagai sumber & deteksi fluktuasi
  */
 function recalculateTotalSalaryFromSources() {
@@ -741,30 +660,27 @@ function updateUI() {
   // 5. Update Rekonsiliasi Matematika Pas & Pasti
   renderAccuracyReconciliation(allocations);
 
-  // 6. Update Solusi Jangka Pendek: Radar Bocor Halus
-  renderLeakageRadar(allocations.wants.nominal);
-
-  // 7. Update Solusi Jangka Pendek: Multi-Income Stream List
+  // 6. Update Solusi Jangka Pendek: Multi-Income Stream List
   renderIncomeSourcesList();
 
-  // 8. Update Solusi Jangka Panjang: Emergency Vault & Capital Goals
+  // 7. Update Solusi Jangka Panjang: Emergency Vault & Capital Goals
   renderLongTermSolutions(allocations);
 
-  // 9. Update Solusi Jangka Panjang: Evaluasi Karier & Multi-Tempat Kerja
+  // 8. Update Solusi Jangka Panjang: Evaluasi Karier & Multi-Tempat Kerja
   renderCareerAnalytics();
 
-  // 10. Update Tabel Pengeluaran
+  // 9. Update Tabel Pengeluaran
   renderExpenseTable();
 
-  // 11. Update Charts
+  // 10. Update Charts
   renderCharts();
 
-  // 12. Simpan State
+  // 11. Simpan State
   saveState();
 }
 
 /**
- * Render Master Allocation Table (Langkah 3: Detail Pembagian Dana Bersih & Tuntas)
+ * Render Master Allocation Table (Detail Pembagian Dana Bersih & Tuntas)
  */
 function renderMasterAllocationTable(allocations) {
   const tbody = document.getElementById('masterAllocationTableBody');
@@ -775,8 +691,6 @@ function renderMasterAllocationTable(allocations) {
   if (!tbody) return;
 
   tbody.innerHTML = '';
-
-  const radar = calculateLeakageRadar(allocations.wants.nominal);
 
   const detailsMap = {
     needs: {
@@ -797,7 +711,7 @@ function renderMasterAllocationTable(allocations) {
     },
     wants: {
       peruntukan: 'Kuliner santai, ngopi, nonton film, hobi, rekreasi, dan self-reward terencana.',
-      actionPlan: `Bagi rata kuota jajan harian (${formatRupiah(radar.dailySafeBurnRate)}/hari). Pantau radar bocor halus.`
+      actionPlan: 'Bagi rata kuota jajan bulanan secara proporsional untuk hiburan santai tanpa mengganggu tabungan primer.'
     }
   };
 
@@ -936,14 +850,9 @@ function renderAllocationCards(allocations) {
       </div>
 
       <div class="mt-3.5 flex gap-2">
-        <button onclick="openAddExpenseModal('${key}')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
+        <button onclick="openAddExpenseModal('${key}')" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
           <span>+ Catat Pengeluaran</span>
         </button>
-        ${key === 'wants' ? `
-          <button onclick="openAddMicroLeakModal()" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 hover:bg-amber-200 border border-amber-300 dark:border-amber-700" title="Catat Bocor Halus (Kopi, Snack, Top-Up)">
-            ⚡ Bocor Halus
-          </button>
-        ` : ''}
       </div>
     `;
     cardsContainer.appendChild(card);
@@ -967,38 +876,6 @@ function renderAccuracyReconciliation(allocations) {
     } else {
       accDeltaEl.textContent = formatRupiah(selisihRupiah);
       accDeltaEl.className = 'font-bold font-mono-numbers text-rose-600 dark:text-rose-400';
-    }
-  }
-}
-
-/**
- * Render Solusi Jangka Pendek: Radar Bocor Halus
- */
-function renderLeakageRadar(wantsNominal) {
-  const radar = calculateLeakageRadar(wantsNominal);
-
-  const dailyAllowanceEl = document.getElementById('radarDailyAllowance');
-  const remainingDaysEl = document.getElementById('radarRemainingDays');
-  const microCountEl = document.getElementById('radarMicroCount');
-  const microTotalEl = document.getElementById('radarMicroTotal');
-  const radarAlertEl = document.getElementById('radarAlertBanner');
-
-  if (dailyAllowanceEl) dailyAllowanceEl.textContent = formatRupiah(radar.dailySafeBurnRate);
-  if (remainingDaysEl) remainingDaysEl.textContent = `${radar.remainingDays} Hari Lagi`;
-  if (microCountEl) microCountEl.textContent = `${radar.microLeaksCount} Transaksi`;
-  if (microTotalEl) microTotalEl.textContent = formatRupiah(radar.totalMicroLeaksAmount);
-
-  if (radarAlertEl) {
-    if (radar.status === 'danger') {
-      radarAlertEl.className = 'p-3 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2';
-      radarAlertEl.innerHTML = `<span>🚨</span> <strong>${radar.message}</strong>`;
-      radarAlertEl.classList.remove('hidden');
-    } else if (radar.status === 'warning') {
-      radarAlertEl.className = 'p-3 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2';
-      radarAlertEl.innerHTML = `<span>⚠️</span> <strong>${radar.message}</strong>`;
-      radarAlertEl.classList.remove('hidden');
-    } else {
-      radarAlertEl.classList.add('hidden');
     }
   }
 }
@@ -1154,7 +1031,7 @@ function renderCareerAnalytics() {
 }
 
 // =========================================================================
-// EXPENSES & BOCOR HALUS TRANSACTION CONTROLLER
+// EXPENSES TRANSACTION CONTROLLER
 // =========================================================================
 
 function renderExpenseTable() {
@@ -1172,7 +1049,7 @@ function renderExpenseTable() {
     list.innerHTML = `
       <tr>
         <td colspan="5" class="text-center py-8 text-slate-400 dark:text-slate-500 text-xs">
-          Belum ada catatan pengeluaran bulan ini. Catat pengeluaran atau tandai bocor halus untuk memantau radar jajan Anda.
+          Belum ada catatan pengeluaran bulan ini. Catat pengeluaran untuk memantau realisasi anggaran Anda.
         </td>
       </tr>
     `;
@@ -1182,7 +1059,7 @@ function renderExpenseTable() {
   list.innerHTML = '';
   const sorted = [...state.expenses].reverse();
   sorted.forEach(item => {
-    const cat = CATEGORIES[item.category] || CATEGORIES.needs;
+    const cat = CATEGORIES[item.category] || CATEGORIES.savings;
     const tr = document.createElement('tr');
     tr.className = 'border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-xs transition-colors';
     tr.innerHTML = `
@@ -1191,11 +1068,6 @@ function renderExpenseTable() {
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${cat.bgLight} ${cat.text}">
           ${cat.icon} ${cat.name}
         </span>
-        ${item.isMicroLeak ? `
-          <span class="inline-flex items-center gap-0.5 ml-1 px-1.5 py-0.2 rounded text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold">
-            ⚡ Bocor Halus
-          </span>
-        ` : ''}
       </td>
       <td class="py-3 px-3 font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item.name)}</td>
       <td class="py-3 px-3 text-right font-mono-numbers font-bold text-slate-900 dark:text-white">${formatRupiah(item.amount)}</td>
@@ -1209,7 +1081,7 @@ function renderExpenseTable() {
   });
 }
 
-function addExpense(category, name, amount, isMicroLeak = false) {
+function addExpense(category, name, amount) {
   if (!name || amount <= 0) return;
 
   // Verifikasi khusus Brankas Dana Darurat (Vault Lock)
@@ -1227,7 +1099,6 @@ function addExpense(category, name, amount, isMicroLeak = false) {
     category: category,
     name: name,
     amount: amount,
-    isMicroLeak: isMicroLeak,
     date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
   };
   state.expenses.push(newExp);
@@ -1250,31 +1121,21 @@ function clearAllExpenses() {
 }
 
 // --- MODALS CONTROLLER ---
-function openAddExpenseModal(presetCategory = 'needs') {
+function openAddExpenseModal(presetCategory = 'savings') {
   const modal = document.getElementById('expenseModal');
   const catSelect = document.getElementById('modalExpenseCategory');
   const nameInput = document.getElementById('modalExpenseName');
   const amountInput = document.getElementById('modalExpenseAmount');
-  const microCheckbox = document.getElementById('modalIsMicroLeak');
 
   if (catSelect) catSelect.value = presetCategory;
   if (nameInput) nameInput.value = '';
   if (amountInput) amountInput.value = '';
-  if (microCheckbox) microCheckbox.checked = false;
 
   if (modal) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     if (nameInput) nameInput.focus();
   }
-}
-
-function openAddMicroLeakModal() {
-  openAddExpenseModal('wants');
-  const microCheckbox = document.getElementById('modalIsMicroLeak');
-  const nameInput = document.getElementById('modalExpenseName');
-  if (microCheckbox) microCheckbox.checked = true;
-  if (nameInput) nameInput.placeholder = 'Contoh: Es Kopi Susu / Top-Up Game / Snack';
 }
 
 function closeExpenseModal() {
@@ -1289,12 +1150,10 @@ function submitExpenseFromModal() {
   const catSelect = document.getElementById('modalExpenseCategory');
   const nameInput = document.getElementById('modalExpenseName');
   const amountInput = document.getElementById('modalExpenseAmount');
-  const microCheckbox = document.getElementById('modalIsMicroLeak');
 
-  const cat = catSelect ? catSelect.value : 'needs';
+  const cat = catSelect ? catSelect.value : 'savings';
   const name = nameInput ? nameInput.value.trim() : '';
   const amount = parseRupiahInput(amountInput ? amountInput.value : 0);
-  const isMicro = microCheckbox ? microCheckbox.checked : false;
 
   if (!name) {
     alert('Harap masukkan keterangan pengeluaran.');
@@ -1305,7 +1164,7 @@ function submitExpenseFromModal() {
     return;
   }
 
-  addExpense(cat, name, amount, isMicro);
+  addExpense(cat, name, amount);
   closeExpenseModal();
 }
 
@@ -1408,20 +1267,17 @@ function renderLockScreen() {
 function shareToWhatsApp() {
   const alloc = getCalculatedAllocations();
   const zakat = calculateZakat(state.salary);
-  const radar = calculateLeakageRadar(alloc.wants.nominal);
 
   const text = `📊 *LAPORAN ALOKASI GAJI PINTAR (MODEL TERPADU)* 📊
 Total Penghasilan: *${formatRupiah(state.salary)}*
 Presisi Matematika: *Hare-Niemeyer (Selisih Rp 0)*
 
-🔹 *Kebutuhan Pokok (${alloc.needs.percentage}%):* ${formatRupiah(alloc.needs.nominal)}
-🔹 *Tabungan & Modal (${alloc.savings.percentage}%):* ${formatRupiah(alloc.savings.nominal)}
-🔹 *Dana Darurat (${alloc.emergency.percentage}%):* ${formatRupiah(alloc.emergency.nominal)}
-🔹 *Sosial & Kebaikan (${alloc.social.percentage}%):* ${formatRupiah(alloc.social.nominal)}
-🔹 *Jajan & Lifestyle (${alloc.wants.percentage}%):* ${formatRupiah(alloc.wants.nominal)}
-
-⚡ *Radar Jajan Aman:* ${formatRupiah(radar.dailySafeBurnRate)} / hari (${radar.remainingDays} hari tersisa)
-${zakat.isWajib ? `🕌 *Zakat Penghasilan 2.5%:* ${formatRupiah(zakat.nominal)}` : ''}
+1️⃣ *Tabungan & Modal (${alloc.savings.percentage}%):* ${formatRupiah(alloc.savings.nominal)}
+2️⃣ *Dana Darurat (${alloc.emergency.percentage}%):* ${formatRupiah(alloc.emergency.nominal)}
+3️⃣ *Kebutuhan Pokok (${alloc.needs.percentage}%):* ${formatRupiah(alloc.needs.nominal)}
+4️⃣ *Sosial & Kebaikan (${alloc.social.percentage}%):* ${formatRupiah(alloc.social.nominal)}
+5️⃣ *Jajan & Lifestyle (${alloc.wants.percentage}%):* ${formatRupiah(alloc.wants.nominal)}
+${zakat.isWajib ? `\n🕌 *Zakat Penghasilan 2.5%:* ${formatRupiah(zakat.nominal)}` : ''}
 
 _Dibuat dengan Aplikasi Web GajiPintar ID - Siap Pakai & Akurasi Pas_`;
 
