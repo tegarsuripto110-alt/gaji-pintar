@@ -217,11 +217,12 @@ function computeUnifiedPercentages() {
   let wantsPct = 10;
   let socialPct = 10;
 
-  // Evaluasi Status Sandwich Generation / Bakti Orang Tua
-  if (state.isSandwichGeneration) {
-    socialPct = (salary <= 3500000) ? 10 : 18;
+  // Porsi Sosial, Keluarga & Kebaikan secara proporsional:
+  // Mengintegrasikan bakti orang tua, zakat profesi BAZNAS 2.5%, dan sedekah
+  if (salary <= 3500000) {
+    socialPct = 5; // Proporsi aman agar kebutuhan primer UMR tidak terganggu
   } else {
-    socialPct = (salary <= 3500000) ? 5 : 10;
+    socialPct = 10; // Standar seimbang 10% untuk bakti orang tua, zakat, & donasi
   }
 
   // --- LOGIKA PENENTUAN FASE TERPADU (EMERGENCY FIRST -> BALANCED -> F.I.R.E) ---
@@ -876,10 +877,6 @@ function renderUnifiedPhaseBanner(allocations) {
       <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${phaseDesc}</p>
     </div>
   `;
-
-  // Toggle sandwich badge
-  const sandwichCheckbox = document.getElementById('sandwichToggle');
-  if (sandwichCheckbox) sandwichCheckbox.checked = state.isSandwichGeneration;
 }
 
 /**
@@ -1554,16 +1551,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const val = parseRupiahInput(e.target.value);
       state.currentEmergencyFund = val;
       e.target.value = val ? val.toLocaleString('id-ID') : '';
-      updateUI();
-    });
-  }
-
-  // Sandwich Generation Toggle
-  const sandwichToggle = document.getElementById('sandwichToggle');
-  if (sandwichToggle) {
-    sandwichToggle.addEventListener('change', (e) => {
-      state.isSandwichGeneration = e.target.checked;
-      playSound('click');
       updateUI();
     });
   }

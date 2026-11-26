@@ -127,59 +127,24 @@
           </div>
 
           <!-- Currency Input Field -->
-          <div class="space-y-1.5">
-            <label for="salaryInput" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-              Langkah 1: Masukkan Nominal Penghasilan Bulanan (Rp):
+          <div class="space-y-2">
+            <label for="salaryInput" class="text-sm font-bold text-slate-800 dark:text-slate-200 block">
+              Langkah 1: Masukkan Nominal Penghasilan Bulanan Anda (Rp):
             </label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <span class="text-slate-400 dark:text-slate-500 font-bold text-lg">Rp</span>
+                <span class="text-slate-400 dark:text-slate-500 font-extrabold text-xl">Rp</span>
               </div>
               <input
                 type="text"
                 id="salaryInput"
-                class="w-full pl-12 pr-4 py-3.5 sm:py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-extrabold text-xl sm:text-2xl font-mono-numbers focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-inner"
-                placeholder="5.000.000"
+                class="w-full pl-14 pr-4 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-extrabold text-2xl sm:text-3xl font-mono-numbers focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-inner"
+                placeholder="Contoh: 5.000.000"
               />
             </div>
-          </div>
-
-          <!-- Quick Demo Buttons for Evaluator / Testing -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>⚡ Pilihan Cepat Skenario Pengujian:</span>
-              <span class="text-[11px] italic">1-klik terisi otomatis</span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="loadDemoScenario('umr')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition-all">
-                🏢 Gaji UMR (Rp 3.200.000)
-              </button>
-              <button onclick="loadDemoScenario('middle')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-all">
-                💼 Gaji Menengah + Side Job (Rp 8.500.000)
-              </button>
-              <button onclick="loadDemoScenario('high')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 transition-all">
-                🚀 Gaji Eksekutif (Rp 24.000.000)
-              </button>
-            </div>
-          </div>
-
-          <!-- Toggle Sandwich Generation (Bakti Orang Tua) -->
-          <div class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">❤️</span>
-              <div>
-                <label for="sandwichToggle" class="text-xs font-bold text-purple-900 dark:text-purple-200 block cursor-pointer">
-                  Prioritaskan Bakti Orang Tua (Sandwich Generation)
-                </label>
-                <p class="text-[11px] text-purple-700 dark:text-purple-300">
-                  Otomatis mengunci pos Kebaikan & Keluarga agar uang orang tua siap di awal gajian.
-                </p>
-              </div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer ml-3">
-              <input type="checkbox" id="sandwichToggle" class="sr-only peer">
-              <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
-            </label>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Ketikkan total penghasilan bersih bulanan Anda (bisa nominal UMR, menengah, maupun profesional).
+            </p>
           </div>
 
           <!-- TOMBOL UTAMA: KLIK PEMBAGIAN DANA (LANGKAH 2) -->
@@ -190,11 +155,11 @@
               class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-500/25 hover:shadow-2xl hover:shadow-emerald-500/35 transition-all transform active:scale-[0.99] flex items-center justify-center gap-3 cursor-pointer group"
             >
               <span class="text-2xl group-hover:scale-125 transition-transform">⚡</span>
-              <span>Langkah 2: Klik Hitung Pembagian Dana</span>
+              <span>Langkah 2: Klik Pembagian Dana</span>
               <span class="text-xl group-hover:translate-x-1.5 transition-transform">➔</span>
             </button>
             <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-              Klik tombol di atas untuk membuka lembar detail alokasi yang bersih, pas & tuntas.
+              Sistem akan memproses pembagian ke 5 pos secara matematis, presisi, bersih, dan tuntas (Selisih = Rp 0).
             </p>
           </div>
         </div>
