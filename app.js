@@ -478,6 +478,58 @@ function parseRupiahInput(val) {
   return parseInt(clean, 10) || 0;
 }
 
+// --- TOAST NOTIFICATION ENGINE ---
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const toast = document.createElement('div');
+  const bg = type === 'success' ? 'bg-emerald-600 dark:bg-emerald-700' :
+             type === 'warning' ? 'bg-amber-600 dark:bg-amber-700' :
+             type === 'danger'  ? 'bg-rose-600 dark:bg-rose-700' :
+             'bg-slate-800 dark:bg-slate-700';
+  const icon = type === 'success' ? '✅' :
+               type === 'warning' ? '⚠️' :
+               type === 'danger'  ? '🚨' : 'ℹ️';
+
+  toast.className = `${bg} text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto border border-white/10`;
+  toast.innerHTML = `<span class="text-base">${icon}</span> <span>${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.remove('translate-y-4', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+  });
+
+  setTimeout(() => {
+    toast.classList.add('opacity-0', 'translate-y-4');
+    setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+// --- QUICK SALARY HELPERS ---
+function quickAddSalary(delta) {
+  const cur = state.salary || 0;
+  state.salary = Math.max(0, cur + delta);
+  if (state.incomeSources && state.incomeSources.length > 0) {
+    state.incomeSources[0].amount = state.salary;
+  }
+  playSound('click');
+  updateUI();
+  showToast(`Penghasilan bertambah +${formatRupiah(delta)} (Total: ${formatRupiah(state.salary)})`, 'info');
+}
+
+function quickSetSalary(amount) {
+  state.salary = Math.max(0, amount);
+  if (state.incomeSources && state.incomeSources.length > 0) {
+    state.incomeSources[0].amount = state.salary;
+  }
+  playSound('click');
+  updateUI();
+  const salaryInput = document.getElementById('salaryInput');
+  if (salaryInput) salaryInput.value = state.salary ? state.salary.toLocaleString('id-ID') : '';
+  showToast(amount === 0 ? 'Nominal direset. Silakan isi nominal.' : `Gaji diset: ${formatRupiah(amount)}`, 'info');
+}
+
 // --- CHART INSTANCES ---
 let allocationChartInstance = null;
 let comparisonChartInstance = null;
@@ -614,7 +666,7 @@ function triggerHitungPembagianDana() {
   const val = parseRupiahInput(salaryInput ? salaryInput.value : 0);
   
   if (val <= 0) {
-    alert('Harap masukkan nominal penghasilan bulanan Anda terlebih dahulu.');
+    showToast('Harap masukkan nominal penghasilan bulanan Anda terlebih dahulu.', 'warning');
     if (salaryInput) salaryInput.focus();
     return;
   }
@@ -631,11 +683,13 @@ function triggerHitungPembagianDana() {
   const detailSection = document.getElementById('detailPembagianSection');
   if (detailSection) {
     detailSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    detailSection.classList.add('ring-4', 'ring-emerald-500/30', 'rounded-3xl');
+    detailSection.classList.add('ring-4', 'ring-emerald-500/40', 'rounded-3xl');
     setTimeout(() => {
-      detailSection.classList.remove('ring-4', 'ring-emerald-500/30');
+      detailSection.classList.remove('ring-4', 'ring-emerald-500/40');
     }, 2500);
   }
+
+  showToast(`Pembagian dana berhasil dihitung untuk ${formatRupiah(val)} (Selisih = Rp 0 Pas & Pasti)`, 'success');
 }
 
 function updateUI() {
@@ -887,22 +941,34 @@ function renderIncomeSourcesList() {
   const container = document.getElementById('incomeSourcesContainer');
   if (!container) return;
 
-  container.innerHTML = '';
-  (state.incomeSources || []).forEach(source => {
+  if (!state.incomeSources || state.incomeSources.length <= 1) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  container.classList.remove('hidden');
+  container.innerHTML = `
+    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between pb-1 pt-1 border-t border-slate-200 dark:border-slate-700">
+      <span class="flex items-center gap-1.5"><span>💼</span> Multi-Sumber Pemasukan (${state.incomeSources.length}):</span>
+      <span class="text-blue-600 dark:text-blue-400 font-mono-numbers">Total: ${formatRupiah(state.salary)}</span>
+    </div>
+  `;
+  state.incomeSources.forEach(source => {
     const div = document.createElement('div');
-    div.className = 'p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs';
+    div.className = 'p-2 sm:p-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs';
     div.innerHTML = `
-      <div class="flex items-center gap-2.5">
-        <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 font-bold">💼</span>
+      <div class="flex items-center gap-2">
+        <span class="p-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-600 text-xs font-bold">💼</span>
         <div>
-          <span class="font-bold text-slate-800 dark:text-slate-100 block">${escapeHtml(source.name)}</span>
-          <span class="text-[11px] text-slate-500 capitalize">${source.type === 'primary' ? 'Pekerjaan Utama' : 'Freelance / Sampingan'}</span>
+          <span class="font-bold text-slate-800 dark:text-slate-100 block text-xs">${escapeHtml(source.name)}</span>
+          <span class="text-[10px] text-slate-500 capitalize">${source.type === 'primary' ? 'Pekerjaan Utama' : 'Pekerjaan Sampingan / Freelance'}</span>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
         <span class="font-extrabold font-mono-numbers text-slate-900 dark:text-white">${formatRupiah(source.amount)}</span>
-        ${state.incomeSources.length > 1 ? `
-          <button onclick="removeIncomeSource('${source.id}')" class="text-rose-500 hover:text-rose-700 p-1 font-bold" title="Hapus sumber ini">&times;</button>
+        ${state.incomeSources.length > 1 && source.type !== 'primary' ? `
+          <button onclick="removeIncomeSource('${source.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors" title="Hapus sumber ini">&times;</button>
         ` : ''}
       </div>
     `;
@@ -1088,7 +1154,7 @@ function addExpense(category, name, amount) {
   if (category === 'emergency') {
     const reason = prompt('🛡️ VERIFIKASI BRANKAS DANA DARURAT:\nPos Dana Darurat dilindungi khusus untuk musibah medis, servis mendadak, atau situasi darurat.\n\nMasukkan alasan darurat penarikan dana ini:');
     if (!reason || reason.trim().length === 0) {
-      alert('Penarikan dana darurat dibatalkan. Dana darurat tetap aman di brankas.');
+      showToast('Penarikan dana darurat dibatalkan. Dana darurat tetap aman di brankas.', 'warning');
       return;
     }
     name = `[DARURAT: ${reason.trim()}] ${name}`;
@@ -1104,12 +1170,14 @@ function addExpense(category, name, amount) {
   state.expenses.push(newExp);
   playSound('success');
   updateUI();
+  showToast(`Pengeluaran "${name}" (${formatRupiah(amount)}) berhasil dicatat!`, 'success');
 }
 
 function deleteExpense(id) {
   state.expenses = state.expenses.filter(e => e.id !== id);
   playSound('click');
   updateUI();
+  showToast('Catatan pengeluaran berhasil dihapus.', 'info');
 }
 
 function clearAllExpenses() {
@@ -1117,6 +1185,7 @@ function clearAllExpenses() {
     state.expenses = [];
     playSound('alert');
     updateUI();
+    showToast('Seluruh catatan pengeluaran berhasil direset.', 'info');
   }
 }
 
@@ -1156,11 +1225,13 @@ function submitExpenseFromModal() {
   const amount = parseRupiahInput(amountInput ? amountInput.value : 0);
 
   if (!name) {
-    alert('Harap masukkan keterangan pengeluaran.');
+    showToast('Harap masukkan keterangan pengeluaran.', 'warning');
+    if (nameInput) nameInput.focus();
     return;
   }
   if (amount <= 0) {
-    alert('Nominal harus lebih dari 0.');
+    showToast('Nominal harus lebih dari Rp 0.', 'warning');
+    if (amountInput) amountInput.focus();
     return;
   }
 
@@ -1201,12 +1272,65 @@ function submitIncomeFromModal() {
   const type = typeSelect ? typeSelect.value : 'side_job';
 
   if (!name || amount <= 0) {
-    alert('Harap isi nama tempat kerja dan nominal pemasukan.');
+    showToast('Harap isi nama pekerjaan dan nominal pemasukan.', 'warning');
     return;
   }
 
   addIncomeSource(name, amount, type);
   closeAddIncomeModal();
+  showToast(`Sumber penghasilan "${name}" (${formatRupiah(amount)}) berhasil ditambahkan!`, 'success');
+}
+
+// --- CAPITAL GOAL MODAL CONTROLLER ---
+function openEditCapitalGoalModal() {
+  const modal = document.getElementById('capitalGoalModal');
+  const nameInput = document.getElementById('modalGoalName');
+  const targetInput = document.getElementById('modalGoalTarget');
+  const savedInput = document.getElementById('modalGoalSaved');
+
+  if (nameInput) nameInput.value = state.capitalGoal.name;
+  if (targetInput) targetInput.value = state.capitalGoal.targetAmount ? state.capitalGoal.targetAmount.toLocaleString('id-ID') : '';
+  if (savedInput) savedInput.value = state.capitalGoal.currentSaved ? state.capitalGoal.currentSaved.toLocaleString('id-ID') : '';
+
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (nameInput) nameInput.focus();
+  }
+}
+
+function closeEditCapitalGoalModal() {
+  const modal = document.getElementById('capitalGoalModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function saveCapitalGoalModal() {
+  const nameInput = document.getElementById('modalGoalName');
+  const targetInput = document.getElementById('modalGoalTarget');
+  const savedInput = document.getElementById('modalGoalSaved');
+
+  const name = nameInput ? nameInput.value.trim() : '';
+  const target = parseRupiahInput(targetInput ? targetInput.value : 0);
+  const saved = parseRupiahInput(savedInput ? savedInput.value : 0);
+
+  if (!name || target <= 0) {
+    showToast('Harap masukkan nama tujuan dan target nominal.', 'warning');
+    return;
+  }
+
+  state.capitalGoal = {
+    name: name,
+    targetAmount: target,
+    currentSaved: Math.min(target, saved)
+  };
+  saveState();
+  playSound('success');
+  updateUI();
+  closeEditCapitalGoalModal();
+  showToast(`Target "${name}" berhasil diperbarui!`, 'success');
 }
 
 // --- PIN SECURITY CONTROLLER ---
@@ -1215,8 +1339,15 @@ function checkPinUnlock(enteredPin) {
     state.isUnlocked = true;
     playSound('success');
     renderLockScreen();
+    showToast('Aplikasi berhasil dibuka.', 'success');
   } else {
-    alert('PIN 4 Digit Salah! Silakan coba lagi atau gunakan tombol Buka Cepat Tanpa Login.');
+    playSound('alert');
+    showToast('PIN 4 Digit Salah! Gunakan PIN 1234 atau tombol Buka Cepat Tanpa Login.', 'danger');
+    const input = document.getElementById('unlockPinInput');
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
   }
 }
 
@@ -1257,10 +1388,70 @@ function renderLockScreen() {
   if (state.pinEnabled && !state.isUnlocked) {
     lockOverlay.classList.remove('hidden');
     lockOverlay.classList.add('flex');
+    const input = document.getElementById('unlockPinInput');
+    if (input) {
+      input.value = '';
+      setTimeout(() => input.focus(), 100);
+    }
   } else {
     lockOverlay.classList.add('hidden');
     lockOverlay.classList.remove('flex');
   }
+}
+
+function openPinSettingsModal() {
+  const modal = document.getElementById('pinSettingsModal');
+  const pinInput = document.getElementById('settingsNewPin');
+  if (pinInput && state.pin) pinInput.value = state.pin;
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (pinInput) pinInput.focus();
+  }
+}
+
+function closePinSettingsModal() {
+  const modal = document.getElementById('pinSettingsModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function togglePinProtection(isChecked) {
+  setPinProtection(isChecked, state.pin);
+  showToast(isChecked ? `Proteksi PIN 4-digit diaktifkan (PIN: ${state.pin})` : 'Mode Demo: Tanpa Login (Langsung Pakai) aktif', 'info');
+}
+
+function savePinSettings() {
+  const pinInput = document.getElementById('settingsNewPin');
+  const val = pinInput ? pinInput.value.trim() : '1234';
+  if (val.length !== 4 || isNaN(val)) {
+    showToast('PIN harus terdiri dari tepat 4 digit angka!', 'danger');
+    return;
+  }
+  state.pin = val;
+  saveState();
+  updatePinStatusUI();
+  closePinSettingsModal();
+  playSound('success');
+  showToast(`Pengaturan PIN 4 digit (${val}) berhasil disimpan!`, 'success');
+}
+
+function handlePinSubmit() {
+  const input = document.getElementById('unlockPinInput');
+  const pin = input ? input.value.trim() : '';
+  checkPinUnlock(pin);
+}
+
+function bypassLockForDemo() {
+  state.isUnlocked = true;
+  state.pinEnabled = false;
+  saveState();
+  renderLockScreen();
+  updatePinStatusUI();
+  playSound('success');
+  showToast('Kunci dilewati. Mode pengujian tanpa login aktif.', 'success');
 }
 
 // --- EXPORT & SHARE ---
@@ -1294,9 +1485,11 @@ function exportJSON() {
   a.click();
   a.remove();
   playSound('success');
+  showToast('File backup data (JSON) berhasil diunduh.', 'success');
 }
 
 function importJSON(file) {
+  if (!file) return;
   const reader = new FileReader();
   reader.onload = function (e) {
     try {
@@ -1305,16 +1498,27 @@ function importJSON(file) {
       playSound('success');
       updateUI();
       renderLockScreen();
-      alert('Data cadangan berhasil dipulihkan!');
+      showToast('Data cadangan berhasil dipulihkan!', 'success');
     } catch (err) {
-      alert('Format file JSON tidak valid.');
+      playSound('alert');
+      showToast('Format file JSON tidak valid.', 'danger');
     }
   };
   reader.readAsText(file);
 }
 
 function printReport() {
-  window.print();
+  const dateEl = document.getElementById('printDatePlaceholder');
+  if (dateEl) {
+    dateEl.textContent = new Date().toLocaleString('id-ID', {
+      day: '2-digit', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    }) + ' WIB';
+  }
+  showToast('Menyiapkan slip cetak resmi...', 'info');
+  setTimeout(() => {
+    window.print();
+  }, 250);
 }
 
 // --- DEMO SCENARIOS ---
@@ -1397,6 +1601,13 @@ document.addEventListener('DOMContentLoaded', () => {
       e.target.value = val ? val.toLocaleString('id-ID') : '';
       updateUI();
     });
+
+    salaryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerHitungPembagianDana();
+      }
+    });
   }
 
   // Emergency Fund Current Savings Input
@@ -1448,11 +1659,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Sound Toggle
   const soundToggle = document.getElementById('soundToggleBtn');
   if (soundToggle) {
+    soundToggle.textContent = state.sound ? '🔔 Suara Aktif' : '🔕 Mute';
     soundToggle.addEventListener('click', () => {
       state.sound = !state.sound;
       soundToggle.textContent = state.sound ? '🔔 Suara Aktif' : '🔕 Mute';
       playSound('click');
       saveState();
+      showToast(state.sound ? 'Efek audio synthesizer diaktifkan.' : 'Audio dimatikan.', 'info');
     });
   }
 
@@ -1470,6 +1683,33 @@ document.addEventListener('DOMContentLoaded', () => {
     modalIncAmount.addEventListener('input', (e) => {
       const num = parseRupiahInput(e.target.value);
       e.target.value = num ? num.toLocaleString('id-ID') : '';
+    });
+  }
+
+  const modalGoalTarget = document.getElementById('modalGoalTarget');
+  if (modalGoalTarget) {
+    modalGoalTarget.addEventListener('input', (e) => {
+      const num = parseRupiahInput(e.target.value);
+      e.target.value = num ? num.toLocaleString('id-ID') : '';
+    });
+  }
+
+  const modalGoalSaved = document.getElementById('modalGoalSaved');
+  if (modalGoalSaved) {
+    modalGoalSaved.addEventListener('input', (e) => {
+      const num = parseRupiahInput(e.target.value);
+      e.target.value = num ? num.toLocaleString('id-ID') : '';
+    });
+  }
+
+  // PIN Unlock Input Enter Key listener
+  const unlockPinInput = document.getElementById('unlockPinInput');
+  if (unlockPinInput) {
+    unlockPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handlePinSubmit();
+      }
     });
   }
 

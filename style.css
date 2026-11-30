@@ -94,6 +94,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 /* Print Layout */
+.print-only {
+  display: none;
+}
+
 @media print {
   body {
     background: #ffffff !important;
