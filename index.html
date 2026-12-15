@@ -493,11 +493,39 @@
 
         <!-- Card 3: Evaluasi Karier & Perbandingan Tempat Kerja -->
         <div class="glass-panel rounded-3xl p-6 border shadow-sm space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="text-2xl p-2 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-600">📈</span>
-            <div>
-              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Evaluasi Karier & Gaji</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Bahan perbandingan & target realistis</p>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl p-2 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-600">📈</span>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Evaluasi Karier &amp; Gaji</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Mengikuti jadwal setelah isi/periksa pembagian dana</p>
+              </div>
+            </div>
+            <span id="careerScheduleStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              ⏳ Menunggu Cek
+            </span>
+          </div>
+
+          <!-- Jadwal Evaluasi & Tanggal Gajian -->
+          <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="careerSchedulePeriodInput" class="text-[10px] font-semibold text-blue-800 dark:text-blue-300 block mb-0.5">Jadwal Periode:</label>
+                <input type="month" id="careerSchedulePeriodInput" class="w-full text-[11px] font-bold font-mono-numbers px-2 py-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="careerPaydaySelect" class="text-[10px] font-semibold text-blue-800 dark:text-blue-300 block mb-0.5">Jadwal Gajian:</label>
+                <select id="careerPaydaySelect" class="w-full text-[11px] font-bold px-2 py-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                  <option value="1">Tanggal 1</option>
+                  <option value="15">Tanggal 15</option>
+                  <option value="25" selected>Tanggal 25</option>
+                  <option value="last">Akhir Bulan</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-blue-900 dark:text-blue-200 pt-1 border-t border-blue-200/60 dark:border-blue-800/60">
+              <span id="careerNextScheduleText" class="font-medium">Jadwal berikutnya: --</span>
+              <button type="button" onclick="clearCareerHistory()" class="text-rose-600 dark:text-rose-400 hover:underline font-semibold">Reset Riwayat</button>
             </div>
           </div>
 
@@ -508,18 +536,19 @@
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
               <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Pertumbuhan:</span>
-              <span id="careerGrowthRate" class="font-extrabold font-mono-numbers text-emerald-600 text-sm">+0%</span>
+              <span id="careerGrowthRate" class="font-extrabold font-mono-numbers text-emerald-600 text-sm">0%</span>
             </div>
           </div>
 
-          <div class="overflow-x-auto max-h-36 overflow-y-auto">
+          <div class="overflow-x-auto max-h-40 overflow-y-auto rounded-xl border border-slate-100 dark:border-slate-800">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="text-[10px] text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                  <th class="py-1 px-2">Bulan</th>
-                  <th class="py-1 px-2">Tempat Kerja</th>
-                  <th class="py-1 px-2 text-right">Gaji Bersih</th>
-                  <th class="py-1 px-2">Keterangan</th>
+                <tr class="text-[10px] text-slate-400 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-1.5 px-2">Jadwal</th>
+                  <th class="py-1.5 px-2">Sumber</th>
+                  <th class="py-1.5 px-2 text-right">Gaji Bersih</th>
+                  <th class="py-1.5 px-2">Hasil Cek</th>
+                  <th class="py-1.5 px-1 text-right"></th>
                 </tr>
               </thead>
               <tbody id="careerHistoryTableBody">

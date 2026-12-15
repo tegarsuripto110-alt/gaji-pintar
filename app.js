@@ -66,6 +66,56 @@ const CATEGORIES = {
   }
 };
 
+// --- SCHEDULE HELPERS ---
+const ID_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+
+function getCurrentSchedulePeriodKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function formatSchedulePeriodLabel(periodKey) {
+  if (!periodKey || !periodKey.includes('-')) return periodKey || '-';
+  const [y, m] = periodKey.split('-');
+  const idx = parseInt(m, 10) - 1;
+  return `${ID_MONTH_NAMES[idx] || m} ${y}`;
+}
+
+function getNextPaydayInfo(paydaySetting = '25') {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  function resolveDay(year, monthIdx) {
+    if (paydaySetting === 'last') {
+      return new Date(year, monthIdx + 1, 0).getDate();
+    }
+    const maxDay = new Date(year, monthIdx + 1, 0).getDate();
+    return Math.min(parseInt(paydaySetting, 10) || 25, maxDay);
+  }
+
+  let targetYear = now.getFullYear();
+  let targetMonth = now.getMonth();
+  let targetDay = resolveDay(targetYear, targetMonth);
+  let targetDate = new Date(targetYear, targetMonth, targetDay);
+
+  if (targetDate < todayStart) {
+    targetMonth += 1;
+    if (targetMonth > 11) {
+      targetMonth = 0;
+      targetYear += 1;
+    }
+    targetDay = resolveDay(targetYear, targetMonth);
+    targetDate = new Date(targetYear, targetMonth, targetDay);
+  }
+
+  const diffDays = Math.round((targetDate - todayStart) / (1000 * 60 * 60 * 24));
+  const dateText = `${targetDay} ${ID_MONTH_NAMES[targetMonth]} ${targetYear}`;
+  if (diffDays === 0) return `${dateText} (Hari ini!)`;
+  return `${dateText} (${diffDays} hari lagi)`;
+}
+
 // --- INITIAL APPLICATION STATE ---
 let state = {
   // Gaji & Multi-Pemasukan
@@ -73,12 +123,10 @@ let state = {
   incomeSources: [
     { id: 'inc_1', name: 'Gaji Pokok / Pekerjaan Utama', amount: 5000000, type: 'primary' }
   ],
-  salaryHistory: [
-    { period: 'Agt 2026', company: 'PT Mitra Solusi Digital', amount: 4500000, note: 'Gaji awal' },
-    { period: 'Sep 2026', company: 'PT Mitra Solusi Digital', amount: 4700000, note: 'Kenaikan masa percobaan' },
-    { period: 'Okt 2026', company: 'PT Mitra Solusi Digital', amount: 5000000, note: 'Karyawan tetap' },
-    { period: 'Nov 2026', company: 'PT Mitra Solusi Digital', amount: 5000000, note: 'Bulan berjalan' }
-  ],
+  salaryHistory: [],
+  careerSchedulePeriod: getCurrentSchedulePeriodKey(),
+  careerPayday: '25',
+  hasCheckedAllocation: false,
   
   // Model Terpadu Preferences & Controls
   isSandwichGeneration: false, // Jika aktif, porsi sosial dinaikkan untuk bakti orang tua
@@ -118,6 +166,19 @@ function loadState() {
       const parsed = JSON.parse(saved);
       state = { ...state, ...parsed };
       state.expenses = (state.expenses || []).filter(e => e.category !== 'savings');
+
+      // Bersihkan data contoh statis lama agar Evaluasi Karier murni mengikuti jadwal pemeriksaan hasil pembagian dana
+      if (Array.isArray(state.salaryHistory) && state.salaryHistory.length > 0 && !state.salaryHistory[0].scheduleKey) {
+        state.salaryHistory = [];
+        state.hasCheckedAllocation = false;
+      }
+      if (!state.careerSchedulePeriod) {
+        state.careerSchedulePeriod = getCurrentSchedulePeriodKey();
+      }
+      if (!state.careerPayday) {
+        state.careerPayday = '25';
+      }
+
       if (state.pinEnabled && state.pin) {
         state.isUnlocked = false;
       } else {
@@ -334,17 +395,19 @@ function addIncomeSource(name, amount, type = 'side_job') {
   };
   state.incomeSources.push(newSource);
   recalculateTotalSalaryFromSources();
+  syncCareerEvaluationWithSchedule();
   playSound('success');
   updateUI();
 }
 
 function removeIncomeSource(id) {
   if (state.incomeSources.length <= 1) {
-    alert('Minimal harus ada 1 sumber penghasilan utama.');
+    showToast('Minimal harus ada 1 sumber penghasilan utama.', 'warning');
     return;
   }
   state.incomeSources = state.incomeSources.filter(s => s.id !== id);
   recalculateTotalSalaryFromSources();
+  syncCareerEvaluationWithSchedule();
   playSound('click');
   updateUI();
 }
@@ -416,18 +479,88 @@ function calculateCapitalGoalProgress(monthlySavingsAllocation) {
 }
 
 /**
- * 5. ANALITIK EVALUASI KARIER & GAJI MULTI-PERIODE
+ * 5. ANALITIK EVALUASI KARIER & GAJI TERJADWAL
  */
+function syncCareerEvaluationWithSchedule(customAction = 'Dicek') {
+  if (!state.salary || state.salary <= 0) return;
+
+  const scheduleKey = state.careerSchedulePeriod || getCurrentSchedulePeriodKey();
+  const periodLabel = formatSchedulePeriodLabel(scheduleKey);
+  const paydayLabel = state.careerPayday === 'last' ? 'Akhir Bln' : `Tgl ${state.careerPayday || '25'}`;
+  const companyLabel = (state.incomeSources && state.incomeSources.length > 0)
+    ? state.incomeSources.map(s => s.name).join(' + ')
+    : 'Penghasilan Utama';
+
+  const alloc = getCalculatedAllocations();
+  const checkedDate = new Date().toLocaleDateString('id-ID', {
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+  const note = `Tabungan ${alloc.savings.percentage}% • Darurat ${alloc.emergency.percentage}% (${customAction} ${checkedDate})`;
+
+  if (!Array.isArray(state.salaryHistory)) state.salaryHistory = [];
+
+  const existingIdx = state.salaryHistory.findIndex(item => item.scheduleKey === scheduleKey);
+  const entry = {
+    scheduleKey,
+    period: periodLabel,
+    paydayLabel,
+    company: companyLabel,
+    amount: state.salary,
+    note,
+    checkedAt: Date.now()
+  };
+
+  if (existingIdx >= 0) {
+    state.salaryHistory[existingIdx] = entry;
+  } else {
+    state.salaryHistory.push(entry);
+  }
+
+  state.salaryHistory.sort((a, b) => (a.scheduleKey || '').localeCompare(b.scheduleKey || ''));
+  state.hasCheckedAllocation = true;
+}
+
+function deleteCareerHistoryRow(scheduleKey) {
+  state.salaryHistory = (state.salaryHistory || []).filter(item => item.scheduleKey !== scheduleKey);
+  if (state.salaryHistory.length === 0) state.hasCheckedAllocation = false;
+  playSound('click');
+  updateUI();
+  showToast('Catatan jadwal evaluasi gaji dihapus.', 'info');
+}
+
+function clearCareerHistory() {
+  if (!state.salaryHistory || state.salaryHistory.length === 0) {
+    showToast('Riwayat evaluasi jadwal sudah kosong.', 'info');
+    return;
+  }
+  state.salaryHistory = [];
+  state.hasCheckedAllocation = false;
+  playSound('alert');
+  updateUI();
+  showToast('Riwayat evaluasi karier & jadwal berhasil direset.', 'info');
+}
+
 function calculateCareerAnalytics() {
   const history = state.salaryHistory || [];
-  if (history.length === 0) return { avgSalary: state.salary, trend: 0 };
+  if (history.length === 0) {
+    return { avgSalary: 0, growthRate: 0, count: 0, latest: 0 };
+  }
 
   const total = history.reduce((sum, h) => sum + h.amount, 0);
   const avgSalary = Math.round(total / history.length);
-  
+
+  if (history.length === 1) {
+    return {
+      avgSalary,
+      growthRate: 0,
+      count: 1,
+      latest: history[0].amount
+    };
+  }
+
   const first = history[0].amount;
   const latest = history[history.length - 1].amount;
-  const growthRate = first > 0 ? (((latest - first) / first) * 100).toFixed(1) : 0;
+  const growthRate = first > 0 ? Number((((latest - first) / first) * 100).toFixed(1)) : 0;
 
   return {
     avgSalary,
@@ -515,6 +648,9 @@ function quickAddSalary(delta) {
   if (state.incomeSources && state.incomeSources.length > 0) {
     state.incomeSources[0].amount = state.salary;
   }
+  if (state.salary > 0) {
+    syncCareerEvaluationWithSchedule();
+  }
   playSound('click');
   updateUI();
   showToast(`Penghasilan bertambah +${formatRupiah(delta)} (Total: ${formatRupiah(state.salary)})`, 'info');
@@ -524,6 +660,9 @@ function quickSetSalary(amount) {
   state.salary = Math.max(0, amount);
   if (state.incomeSources && state.incomeSources.length > 0) {
     state.incomeSources[0].amount = state.salary;
+  }
+  if (state.salary > 0) {
+    syncCareerEvaluationWithSchedule();
   }
   playSound('click');
   updateUI();
@@ -679,6 +818,9 @@ function triggerHitungPembagianDana() {
     state.incomeSources[0].amount = val;
   }
 
+  // Catat otomatis ke Evaluasi Karier & Gaji mengikuti jadwal periode aktif setelah mengisi/memeriksa pembagian dana
+  syncCareerEvaluationWithSchedule();
+
   playSound('success');
   updateUI();
 
@@ -692,7 +834,8 @@ function triggerHitungPembagianDana() {
     }, 2500);
   }
 
-  showToast(`Pembagian dana berhasil dihitung untuk ${formatRupiah(val)} (Selisih = Rp 0 Pas & Pasti)`, 'success');
+  const periodLabel = formatSchedulePeriodLabel(state.careerSchedulePeriod || getCurrentSchedulePeriodKey());
+  showToast(`Pembagian dana & evaluasi jadwal ${periodLabel} berhasil diperbarui (${formatRupiah(val)})`, 'success');
 }
 
 function updateUI() {
@@ -1093,30 +1236,79 @@ function renderLongTermSolutions(allocations) {
 }
 
 /**
- * Render Solusi Jangka Panjang: Evaluasi Karier & Perbandingan Gaji Multi-Tempat Kerja
+ * Render Solusi Jangka Panjang: Evaluasi Karier & Perbandingan Gaji Terjadwal
  */
 function renderCareerAnalytics() {
   const analytics = calculateCareerAnalytics();
   const avgSalaryEl = document.getElementById('careerAvgSalary');
   const growthRateEl = document.getElementById('careerGrowthRate');
   const historyTable = document.getElementById('careerHistoryTableBody');
+  const periodInput = document.getElementById('careerSchedulePeriodInput');
+  const paydaySelect = document.getElementById('careerPaydaySelect');
+  const nextScheduleEl = document.getElementById('careerNextScheduleText');
+  const statusBadgeEl = document.getElementById('careerScheduleStatusBadge');
+
+  const activePeriod = state.careerSchedulePeriod || getCurrentSchedulePeriodKey();
+  const activePayday = state.careerPayday || '25';
+
+  if (periodInput && periodInput.value !== activePeriod) {
+    periodInput.value = activePeriod;
+  }
+  if (paydaySelect && paydaySelect.value !== activePayday) {
+    paydaySelect.value = activePayday;
+  }
+  if (nextScheduleEl) {
+    nextScheduleEl.textContent = `Jadwal gajian: ${getNextPaydayInfo(activePayday)}`;
+  }
+
+  const isCurrentPeriodRecorded = (state.salaryHistory || []).some(item => item.scheduleKey === activePeriod);
+  if (statusBadgeEl) {
+    if (isCurrentPeriodRecorded) {
+      statusBadgeEl.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 whitespace-nowrap';
+      statusBadgeEl.textContent = `✅ Terjadwal (${formatSchedulePeriodLabel(activePeriod)})`;
+    } else {
+      statusBadgeEl.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 whitespace-nowrap';
+      statusBadgeEl.textContent = `⏳ Belum Dicek (${formatSchedulePeriodLabel(activePeriod)})`;
+    }
+  }
 
   if (avgSalaryEl) avgSalaryEl.textContent = formatRupiah(analytics.avgSalary);
   if (growthRateEl) {
-    growthRateEl.textContent = `${analytics.growthRate >= 0 ? '+' : ''}${analytics.growthRate}%`;
-    growthRateEl.className = analytics.growthRate >= 0 ? 'text-emerald-600 font-extrabold font-mono-numbers' : 'text-rose-600 font-extrabold font-mono-numbers';
+    growthRateEl.textContent = `${analytics.growthRate > 0 ? '+' : ''}${analytics.growthRate}%`;
+    growthRateEl.className = analytics.growthRate >= 0
+      ? 'font-extrabold font-mono-numbers text-emerald-600 dark:text-emerald-400 text-sm'
+      : 'font-extrabold font-mono-numbers text-rose-600 dark:text-rose-400 text-sm';
   }
 
   if (historyTable) {
     historyTable.innerHTML = '';
-    (state.salaryHistory || []).forEach(row => {
+    const rows = state.salaryHistory || [];
+    if (rows.length === 0) {
+      historyTable.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-5 px-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            Isi nominal atau periksa hasil pembagian dana (klik <strong>"Klik Pembagian Dana"</strong>) untuk mencatat evaluasi jadwal <strong>${formatSchedulePeriodLabel(activePeriod)}</strong>.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    rows.forEach(row => {
       const tr = document.createElement('tr');
-      tr.className = 'border-b border-slate-100 dark:border-slate-800 text-[11px]';
+      const isActive = row.scheduleKey === activePeriod;
+      tr.className = `border-b border-slate-100 dark:border-slate-800 text-[11px] ${isActive ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''}`;
       tr.innerHTML = `
-        <td class="py-2 px-3 font-medium text-slate-500">${row.period}</td>
-        <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(row.company)}</td>
-        <td class="py-2 px-3 text-right font-mono-numbers font-bold text-slate-900 dark:text-white">${formatRupiah(row.amount)}</td>
-        <td class="py-2 px-3 text-slate-500">${escapeHtml(row.note || '-')}</td>
+        <td class="py-2 px-2 font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+          <span class="font-bold block">${escapeHtml(row.period)}</span>
+          <span class="text-[9px] text-blue-600 dark:text-blue-400">${escapeHtml(row.paydayLabel || 'Terjadwal')}</span>
+        </td>
+        <td class="py-2 px-2 font-semibold text-slate-800 dark:text-slate-200 max-w-[110px] truncate" title="${escapeHtml(row.company)}">${escapeHtml(row.company)}</td>
+        <td class="py-2 px-2 text-right font-mono-numbers font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatRupiah(row.amount)}</td>
+        <td class="py-2 px-2 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(row.note || '-')}</td>
+        <td class="py-2 px-1 text-right">
+          <button type="button" onclick="deleteCareerHistoryRow('${escapeHtml(row.scheduleKey || '')}')" class="text-rose-500 hover:text-rose-700 font-bold px-1 rounded" title="Hapus jadwal ini">&times;</button>
+        </td>
       `;
       historyTable.appendChild(tr);
     });
@@ -1647,11 +1839,61 @@ document.addEventListener('DOMContentLoaded', () => {
       updateUI();
     });
 
+    // Saat selesai mengisi nominal (change/blur), sinkronkan otomatis dengan jadwal Evaluasi Karier & Gaji
+    salaryInput.addEventListener('change', () => {
+      if (state.salary > 0) {
+        syncCareerEvaluationWithSchedule('Diisi');
+        updateUI();
+      }
+    });
+
     salaryInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         triggerHitungPembagianDana();
       }
+    });
+  }
+
+  // Detail Pembagian Section Inspection Handler (saat user memeriksa/mengklik hasil pembagian dana)
+  const detailSection = document.getElementById('detailPembagianSection');
+  if (detailSection) {
+    detailSection.addEventListener('click', () => {
+      if (state.salary > 0) {
+        const activePeriod = state.careerSchedulePeriod || getCurrentSchedulePeriodKey();
+        const existing = (state.salaryHistory || []).find(item => item.scheduleKey === activePeriod);
+        if (!existing || existing.amount !== state.salary) {
+          syncCareerEvaluationWithSchedule('Diperiksa');
+          updateUI();
+        }
+      }
+    });
+  }
+
+  // Career Schedule Period & Payday Handlers
+  const careerPeriodInput = document.getElementById('careerSchedulePeriodInput');
+  if (careerPeriodInput) {
+    careerPeriodInput.value = state.careerSchedulePeriod || getCurrentSchedulePeriodKey();
+    careerPeriodInput.addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.careerSchedulePeriod = e.target.value;
+        playSound('click');
+        updateUI();
+        showToast(`Jadwal periode diubah ke ${formatSchedulePeriodLabel(state.careerSchedulePeriod)}. Klik "Klik Pembagian Dana" untuk mencatat.`, 'info');
+      }
+    });
+  }
+
+  const careerPaydaySelect = document.getElementById('careerPaydaySelect');
+  if (careerPaydaySelect) {
+    careerPaydaySelect.value = state.careerPayday || '25';
+    careerPaydaySelect.addEventListener('change', (e) => {
+      state.careerPayday = e.target.value;
+      if (state.hasCheckedAllocation && state.salary > 0) {
+        syncCareerEvaluationWithSchedule();
+      }
+      playSound('click');
+      updateUI();
     });
   }
 
