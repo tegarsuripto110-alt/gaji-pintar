@@ -22,7 +22,7 @@ const CATEGORIES = {
     border: 'border-emerald-200 dark:border-emerald-800',
     text: 'text-emerald-600 dark:text-emerald-400',
     lockedForExpense: true,
-    desc: 'Prioritas Utama (Terkunci Penuh): Tabungan, akumulasi modal usaha, dan investasi. Tidak boleh disentuh sama sekali untuk pengeluaran.'
+    desc: 'Prioritas Utama: Tabungan, akumulasi modal usaha, dan investasi jangka panjang untuk masa depan.'
   },
   emergency: {
     id: 'emergency',
@@ -730,7 +730,7 @@ function renderCharts() {
     });
   }
 
-  // 2. Bar Chart: Budget vs Realisasi (khusus pos yang dapat dibelanjakan; Tabungan & Modal terkunci penuh)
+  // 2. Bar Chart: Budget vs Realisasi (khusus pos yang dapat dibelanjakan)
   const barCtx = document.getElementById('comparisonChart');
   if (barCtx) {
     const spendableKeys = Object.keys(CATEGORIES).filter(k => !CATEGORIES[k].lockedForExpense);
@@ -899,7 +899,7 @@ function renderMasterAllocationTable(allocations) {
     },
     savings: {
       peruntukan: 'Tabungan, akumulasi modal usaha mandiri, upgrade alat kerja, reksadana, dan emas. Tidak untuk belanja.',
-      actionPlan: '🔒 Transfer langsung ke rekening tabungan/investasi terpisah. Dikunci penuh — tidak boleh disentuh sama sekali untuk pengeluaran.'
+      actionPlan: 'Transfer langsung ke rekening tabungan/investasi terpisah sebagai simpanan jangka panjang.'
     },
     emergency: {
       peruntukan: 'Brankas likuiditas cadangan untuk musibah medis, servis mendadak, atau kehilangan nafkah.',
@@ -1025,9 +1025,8 @@ function renderAllocationCards(allocations) {
         <div class="flex items-center gap-3">
           <span class="text-2xl p-2.5 rounded-xl ${cat.bgLight}">${cat.icon}</span>
           <div>
-            <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base flex items-center gap-1.5">
+            <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">
               ${cat.name}
-              ${isLockedSavings ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 font-bold">🔒 Terkunci</span>' : ''}
             </h4>
             <p class="text-xs text-slate-500 dark:text-slate-400 font-mono-numbers">${alloc.percentage}% dari gaji</p>
           </div>
@@ -1066,12 +1065,7 @@ function renderAllocationCards(allocations) {
         </div>
       </div>
 
-      ${isLockedSavings ? `
-        <div class="mt-3.5 py-2 px-3 rounded-lg text-xs font-bold bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-center gap-1.5 select-none">
-          <span>🔒</span>
-          <span>Terkunci Penuh (Tidak Boleh Disentuh Pengeluaran)</span>
-        </div>
-      ` : `
+      ${isLockedSavings ? '' : `
         <div class="mt-3.5 flex gap-2">
           <button onclick="openAddExpenseModal('${key}')" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
             <span>+ Catat Pengeluaran</span>
@@ -1369,10 +1363,10 @@ function renderExpenseTable() {
 function addExpense(category, name, amount) {
   if (!name || amount <= 0) return;
 
-  // Kunci mutlak: Tabungan & Modal dikunci penuh, tidak boleh disentuh pengeluaran
+  // Pos Tabungan & Modal tidak menerima catatan pengeluaran
   if (category === 'savings' || (CATEGORIES[category] && CATEGORIES[category].lockedForExpense)) {
     playSound('alert');
-    showToast('Ditolak! Pos Tabungan & Modal terkunci dan tidak boleh disentuh pengeluaran.', 'danger');
+    showToast('Pos Tabungan & Modal dikhususkan untuk simpanan dan tidak menerima pengeluaran.', 'danger');
     return;
   }
 
@@ -1419,7 +1413,7 @@ function clearAllExpenses() {
 function openAddExpenseModal(presetCategory = 'needs') {
   if (presetCategory === 'savings' || (CATEGORIES[presetCategory] && CATEGORIES[presetCategory].lockedForExpense)) {
     playSound('alert');
-    showToast('Pos Tabungan & Modal terkunci penuh dan tidak menerima pengeluaran.', 'warning');
+    showToast('Pos Tabungan & Modal dikhususkan untuk simpanan.', 'warning');
     return;
   }
 
@@ -1458,7 +1452,7 @@ function submitExpenseFromModal() {
 
   if (cat === 'savings' || (CATEGORIES[cat] && CATEGORIES[cat].lockedForExpense)) {
     playSound('alert');
-    showToast('Pos Tabungan & Modal tidak boleh disentuh sama sekali untuk pengeluaran!', 'danger');
+    showToast('Pos Tabungan & Modal dikhususkan untuk simpanan.', 'danger');
     return;
   }
 
