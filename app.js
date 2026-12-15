@@ -22,7 +22,7 @@ const CATEGORIES = {
     border: 'border-emerald-200 dark:border-emerald-800',
     text: 'text-emerald-600 dark:text-emerald-400',
     lockedForExpense: true,
-    desc: 'Prioritas Utama (Terkunci Penuh): Asli untuk menabung, modal usaha, dan investasi. Tidak boleh disentuh sama sekali untuk pengeluaran.'
+    desc: 'Prioritas Utama (Terkunci Penuh): Tabungan, akumulasi modal usaha, dan investasi. Tidak boleh disentuh sama sekali untuk pengeluaran.'
   },
   emergency: {
     id: 'emergency',
@@ -730,7 +730,7 @@ function renderCharts() {
     });
   }
 
-  // 2. Bar Chart: Budget vs Realisasi (khusus pos yang dapat dibelanjakan; Tabungan & Modal terkunci murni menabung)
+  // 2. Bar Chart: Budget vs Realisasi (khusus pos yang dapat dibelanjakan; Tabungan & Modal terkunci penuh)
   const barCtx = document.getElementById('comparisonChart');
   if (barCtx) {
     const spendableKeys = Object.keys(CATEGORIES).filter(k => !CATEGORIES[k].lockedForExpense);
@@ -898,7 +898,7 @@ function renderMasterAllocationTable(allocations) {
       actionPlan: 'Pindahkan ke rekening operasional belanja pokok. Terisolasi ketat dari pos jajan harian.'
     },
     savings: {
-      peruntukan: 'Murni untuk menabung, akumulasi modal usaha mandiri, upgrade alat kerja, reksadana, dan emas. Tidak untuk belanja.',
+      peruntukan: 'Tabungan, akumulasi modal usaha mandiri, upgrade alat kerja, reksadana, dan emas. Tidak untuk belanja.',
       actionPlan: '🔒 Transfer langsung ke rekening tabungan/investasi terpisah. Dikunci penuh — tidak boleh disentuh sama sekali untuk pengeluaran.'
     },
     emergency: {
@@ -1027,7 +1027,7 @@ function renderAllocationCards(allocations) {
           <div>
             <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base flex items-center gap-1.5">
               ${cat.name}
-              ${isLockedSavings ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 font-bold">🔒 Murni Tabungan</span>' : ''}
+              ${isLockedSavings ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 font-bold">🔒 Terkunci</span>' : ''}
             </h4>
             <p class="text-xs text-slate-500 dark:text-slate-400 font-mono-numbers">${alloc.percentage}% dari gaji</p>
           </div>
@@ -1069,7 +1069,7 @@ function renderAllocationCards(allocations) {
       ${isLockedSavings ? `
         <div class="mt-3.5 py-2 px-3 rounded-lg text-xs font-bold bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-center gap-1.5 select-none">
           <span>🔒</span>
-          <span>Asli Untuk Menabung (Tidak Boleh Disentuh Pengeluaran)</span>
+          <span>Terkunci Penuh (Tidak Boleh Disentuh Pengeluaran)</span>
         </div>
       ` : `
         <div class="mt-3.5 flex gap-2">
@@ -1369,10 +1369,10 @@ function renderExpenseTable() {
 function addExpense(category, name, amount) {
   if (!name || amount <= 0) return;
 
-  // Kunci mutlak: Tabungan & Modal asli untuk menabung, tidak boleh disentuh pengeluaran
+  // Kunci mutlak: Tabungan & Modal dikunci penuh, tidak boleh disentuh pengeluaran
   if (category === 'savings' || (CATEGORIES[category] && CATEGORIES[category].lockedForExpense)) {
     playSound('alert');
-    showToast('Ditolak! Pos Tabungan & Modal asli untuk menabung dan tidak boleh disentuh pengeluaran.', 'danger');
+    showToast('Ditolak! Pos Tabungan & Modal terkunci dan tidak boleh disentuh pengeluaran.', 'danger');
     return;
   }
 
@@ -1419,7 +1419,7 @@ function clearAllExpenses() {
 function openAddExpenseModal(presetCategory = 'needs') {
   if (presetCategory === 'savings' || (CATEGORIES[presetCategory] && CATEGORIES[presetCategory].lockedForExpense)) {
     playSound('alert');
-    showToast('Pos Tabungan & Modal terkunci asli untuk menabung dan tidak menerima pengeluaran.', 'warning');
+    showToast('Pos Tabungan & Modal terkunci penuh dan tidak menerima pengeluaran.', 'warning');
     return;
   }
 
