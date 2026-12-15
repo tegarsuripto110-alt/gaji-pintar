@@ -21,7 +21,8 @@ const CATEGORIES = {
     bgLight: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-200 dark:border-emerald-800',
     text: 'text-emerald-600 dark:text-emerald-400',
-    desc: 'Prioritas Utama: Akumulasi modal usaha, upgrade alat kerja, reksadana, pasar modal, dan persiapan masa depan.'
+    lockedForExpense: true,
+    desc: 'Prioritas Utama (Terkunci Penuh): Asli untuk menabung, modal usaha, dan investasi. Tidak boleh disentuh sama sekali untuk pengeluaran.'
   },
   emergency: {
     id: 'emergency',
@@ -116,6 +117,7 @@ function loadState() {
     if (saved) {
       const parsed = JSON.parse(saved);
       state = { ...state, ...parsed };
+      state.expenses = (state.expenses || []).filter(e => e.category !== 'savings');
       if (state.pinEnabled && state.pin) {
         state.isUnlocked = false;
       } else {
@@ -589,13 +591,14 @@ function renderCharts() {
     });
   }
 
-  // 2. Bar Chart: Budget vs Realisasi
+  // 2. Bar Chart: Budget vs Realisasi (khusus pos yang dapat dibelanjakan; Tabungan & Modal terkunci murni menabung)
   const barCtx = document.getElementById('comparisonChart');
   if (barCtx) {
-    const labels = Object.keys(CATEGORIES).map(k => CATEGORIES[k].name);
-    const budgetData = Object.keys(CATEGORIES).map(k => allocations[k].nominal);
+    const spendableKeys = Object.keys(CATEGORIES).filter(k => !CATEGORIES[k].lockedForExpense);
+    const labels = spendableKeys.map(k => CATEGORIES[k].name);
+    const budgetData = spendableKeys.map(k => allocations[k].nominal);
 
-    const actualData = Object.keys(CATEGORIES).map(k => {
+    const actualData = spendableKeys.map(k => {
       return state.expenses
         .filter(exp => exp.category === k)
         .reduce((sum, item) => sum + item.amount, 0);
@@ -752,8 +755,8 @@ function renderMasterAllocationTable(allocations) {
       actionPlan: 'Pindahkan ke rekening operasional belanja pokok. Terisolasi ketat dari pos jajan harian.'
     },
     savings: {
-      peruntukan: 'Akumulasi modal usaha mandiri, upgrade alat kerja/laptop, reksadana, pasar modal, dan emas.',
-      actionPlan: 'Transfer langsung ke rekening investasi / modal bisnis. Jangan dicampur uang belanja rutin.'
+      peruntukan: 'Murni untuk menabung, akumulasi modal usaha mandiri, upgrade alat kerja, reksadana, dan emas. Tidak untuk belanja.',
+      actionPlan: '🔒 Transfer langsung ke rekening tabungan/investasi terpisah. Dikunci penuh — tidak boleh disentuh sama sekali untuk pengeluaran.'
     },
     emergency: {
       peruntukan: 'Brankas likuiditas cadangan untuk musibah medis, servis mendadak, atau kehilangan nafkah.',
@@ -858,16 +861,19 @@ function renderAllocationCards(allocations) {
   Object.keys(CATEGORIES).forEach(key => {
     const cat = CATEGORIES[key];
     const alloc = allocations[key];
+    const isLockedSavings = Boolean(cat.lockedForExpense);
 
-    const spent = state.expenses
+    const spent = isLockedSavings ? 0 : state.expenses
       .filter(exp => exp.category === key)
       .reduce((sum, i) => sum + i.amount, 0);
     const remaining = alloc.nominal - spent;
-    const spentPercent = alloc.nominal > 0 ? Math.min(100, Math.round((spent / alloc.nominal) * 100)) : 0;
+    const spentPercent = isLockedSavings ? 100 : (alloc.nominal > 0 ? Math.min(100, Math.round((spent / alloc.nominal) * 100)) : 0);
 
     let progressColor = 'bg-emerald-500';
-    if (spentPercent > 80 && spentPercent <= 100) progressColor = 'bg-amber-500';
-    else if (spentPercent > 100) progressColor = 'bg-rose-500';
+    if (!isLockedSavings) {
+      if (spentPercent > 80 && spentPercent <= 100) progressColor = 'bg-amber-500';
+      else if (spentPercent > 100) progressColor = 'bg-rose-500';
+    }
 
     const card = document.createElement('div');
     card.className = `glass-panel rounded-2xl p-4 sm:p-5 border transition-all duration-200 hover:shadow-lg ${cat.border} relative overflow-hidden`;
@@ -876,7 +882,10 @@ function renderAllocationCards(allocations) {
         <div class="flex items-center gap-3">
           <span class="text-2xl p-2.5 rounded-xl ${cat.bgLight}">${cat.icon}</span>
           <div>
-            <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">${cat.name}</h4>
+            <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base flex items-center gap-1.5">
+              ${cat.name}
+              ${isLockedSavings ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 font-bold">🔒 Murni Tabungan</span>' : ''}
+            </h4>
             <p class="text-xs text-slate-500 dark:text-slate-400 font-mono-numbers">${alloc.percentage}% dari gaji</p>
           </div>
         </div>
@@ -884,9 +893,15 @@ function renderAllocationCards(allocations) {
           <span class="text-base sm:text-lg font-extrabold font-mono-numbers text-slate-900 dark:text-white">
             ${formatRupiah(alloc.nominal)}
           </span>
-          <div class="text-xs font-semibold ${remaining >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-            Sisa: ${formatRupiah(remaining)}
-          </div>
+          ${isLockedSavings ? `
+            <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              Utuh 100% (Tersimpan)
+            </div>
+          ` : `
+            <div class="text-xs font-semibold ${remaining >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              Sisa: ${formatRupiah(remaining)}
+            </div>
+          `}
         </div>
       </div>
 
@@ -895,19 +910,31 @@ function renderAllocationCards(allocations) {
       <!-- Progress bar -->
       <div class="space-y-1">
         <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono-numbers">
-          <span>Terpakai: ${formatRupiah(spent)}</span>
-          <span>${spentPercent}%</span>
+          ${isLockedSavings ? `
+            <span class="text-emerald-700 dark:text-emerald-400 font-semibold">Tersimpan Utuh: ${formatRupiah(alloc.nominal)}</span>
+            <span class="text-emerald-700 dark:text-emerald-400 font-bold">0% Pengeluaran</span>
+          ` : `
+            <span>Terpakai: ${formatRupiah(spent)}</span>
+            <span>${spentPercent}%</span>
+          `}
         </div>
         <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
           <div class="${progressColor} h-full rounded-full transition-all duration-300" style="width: ${spentPercent}%"></div>
         </div>
       </div>
 
-      <div class="mt-3.5 flex gap-2">
-        <button onclick="openAddExpenseModal('${key}')" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
-          <span>+ Catat Pengeluaran</span>
-        </button>
-      </div>
+      ${isLockedSavings ? `
+        <div class="mt-3.5 py-2 px-3 rounded-lg text-xs font-bold bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-center gap-1.5 select-none">
+          <span>🔒</span>
+          <span>Asli Untuk Menabung (Tidak Boleh Disentuh Pengeluaran)</span>
+        </div>
+      ` : `
+        <div class="mt-3.5 flex gap-2">
+          <button onclick="openAddExpenseModal('${key}')" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
+            <span>+ Catat Pengeluaran</span>
+          </button>
+        </div>
+      `}
     `;
     cardsContainer.appendChild(card);
   });
@@ -1150,6 +1177,13 @@ function renderExpenseTable() {
 function addExpense(category, name, amount) {
   if (!name || amount <= 0) return;
 
+  // Kunci mutlak: Tabungan & Modal asli untuk menabung, tidak boleh disentuh pengeluaran
+  if (category === 'savings' || (CATEGORIES[category] && CATEGORIES[category].lockedForExpense)) {
+    playSound('alert');
+    showToast('Ditolak! Pos Tabungan & Modal asli untuk menabung dan tidak boleh disentuh pengeluaran.', 'danger');
+    return;
+  }
+
   // Verifikasi khusus Brankas Dana Darurat (Vault Lock)
   if (category === 'emergency') {
     const reason = prompt('🛡️ VERIFIKASI BRANKAS DANA DARURAT:\nPos Dana Darurat dilindungi khusus untuk musibah medis, servis mendadak, atau situasi darurat.\n\nMasukkan alasan darurat penarikan dana ini:');
@@ -1190,7 +1224,13 @@ function clearAllExpenses() {
 }
 
 // --- MODALS CONTROLLER ---
-function openAddExpenseModal(presetCategory = 'savings') {
+function openAddExpenseModal(presetCategory = 'needs') {
+  if (presetCategory === 'savings' || (CATEGORIES[presetCategory] && CATEGORIES[presetCategory].lockedForExpense)) {
+    playSound('alert');
+    showToast('Pos Tabungan & Modal terkunci asli untuk menabung dan tidak menerima pengeluaran.', 'warning');
+    return;
+  }
+
   const modal = document.getElementById('expenseModal');
   const catSelect = document.getElementById('modalExpenseCategory');
   const nameInput = document.getElementById('modalExpenseName');
@@ -1220,9 +1260,15 @@ function submitExpenseFromModal() {
   const nameInput = document.getElementById('modalExpenseName');
   const amountInput = document.getElementById('modalExpenseAmount');
 
-  const cat = catSelect ? catSelect.value : 'savings';
+  const cat = catSelect ? catSelect.value : 'needs';
   const name = nameInput ? nameInput.value.trim() : '';
   const amount = parseRupiahInput(amountInput ? amountInput.value : 0);
+
+  if (cat === 'savings' || (CATEGORIES[cat] && CATEGORIES[cat].lockedForExpense)) {
+    playSound('alert');
+    showToast('Pos Tabungan & Modal tidak boleh disentuh sama sekali untuk pengeluaran!', 'danger');
+    return;
+  }
 
   if (!name) {
     showToast('Harap masukkan keterangan pengeluaran.', 'warning');
@@ -1495,6 +1541,7 @@ function importJSON(file) {
     try {
       const parsed = JSON.parse(e.target.result);
       state = { ...state, ...parsed, isUnlocked: true };
+      state.expenses = (state.expenses || []).filter(exp => exp.category !== 'savings');
       playSound('success');
       updateUI();
       renderLockScreen();
@@ -1548,10 +1595,9 @@ function loadDemoScenario(type) {
     state.expenses = [
       { id: '1', category: 'needs', name: 'Sewa Kost Studio & IPL', amount: 2200000, date: '01 Nov 2026' },
       { id: '2', category: 'needs', name: 'Cicilan Kendaraan & Bensin', amount: 850000, date: '02 Nov 2026' },
-      { id: '3', category: 'savings', name: 'Setor Reksadana Bibit (Modal Usaha)', amount: 1700000, date: '03 Nov 2026' },
-      { id: '4', category: 'social', name: 'Bakti Uang Bulanan Orang Tua', amount: 1000000, date: '03 Nov 2026' },
-      { id: '5', category: 'wants', name: 'Ngopi Meeting & Snack', amount: 45000, isMicroLeak: true, date: '05 Nov 2026' },
-      { id: '6', category: 'wants', name: 'Topup Steam / Game', amount: 50000, isMicroLeak: true, date: '06 Nov 2026' }
+      { id: '3', category: 'social', name: 'Bakti Uang Bulanan Orang Tua', amount: 1000000, date: '03 Nov 2026' },
+      { id: '4', category: 'wants', name: 'Ngopi Meeting & Snack', amount: 45000, isMicroLeak: true, date: '05 Nov 2026' },
+      { id: '5', category: 'wants', name: 'Topup Steam / Game', amount: 50000, isMicroLeak: true, date: '06 Nov 2026' }
     ];
   } else if (type === 'high') {
     state.salary = 24000000;
@@ -1562,10 +1608,9 @@ function loadDemoScenario(type) {
     state.currentEmergencyFund = 50000000;
     state.isSandwichGeneration = true;
     state.expenses = [
-      { id: '1', category: 'savings', name: 'Investasi Portofolio Saham & Emas', amount: 8000000, date: '01 Nov 2026' },
-      { id: '2', category: 'social', name: 'Zakat Penghasilan BAZNAS (2.5%)', amount: 600000, date: '02 Nov 2026' },
-      { id: '3', category: 'social', name: 'Bakti Ibu & Biaya Sekolah Adik', amount: 2500000, date: '02 Nov 2026' },
-      { id: '4', category: 'needs', name: 'Cicilan KPR Rumah', amount: 5000000, date: '04 Nov 2026' }
+      { id: '1', category: 'social', name: 'Zakat Penghasilan BAZNAS (2.5%)', amount: 600000, date: '02 Nov 2026' },
+      { id: '2', category: 'social', name: 'Bakti Ibu & Biaya Sekolah Adik', amount: 2500000, date: '02 Nov 2026' },
+      { id: '3', category: 'needs', name: 'Cicilan KPR Rumah', amount: 5000000, date: '04 Nov 2026' }
     ];
   }
   playSound('success');

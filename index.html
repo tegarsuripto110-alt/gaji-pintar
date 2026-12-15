@@ -310,9 +310,9 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <span>💳</span> Kartu Pemantauan & Pencatatan Transaksi Harian
+            <span>💳</span> Kartu Pemantauan &amp; Pencatatan Transaksi Harian
           </h4>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Klik "+ Catat Pengeluaran" untuk mengontrol saldo riil</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Tabungan &amp; Modal terkunci murni menabung • Pos lain dapat dicatat pengeluarannya</span>
         </div>
         <div id="allocationCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           <!-- Rendered dynamically by app.js -->
@@ -351,7 +351,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            Perbandingan anggaran alokasi pas dengan catatan pengeluaran aktual.
+            Perbandingan anggaran alokasi pas dengan catatan pengeluaran aktual (Pos Tabungan &amp; Modal terkunci murni menabung).
           </p>
         </div>
         <div class="relative h-64 sm:h-72 w-full">
@@ -629,12 +629,14 @@
         <div>
           <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Pos Anggaran:</label>
           <select id="modalExpenseCategory" class="w-full text-xs sm:text-sm font-medium p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
-            <option value="savings" selected>📈 Tabungan & Modal Usaha (Prioritas #1)</option>
-            <option value="emergency">🛡️ Dana Darurat (Prioritas #2 - Vault Lock)</option>
-            <option value="needs">🏠 Kebutuhan Pokok (Terisolasi)</option>
+            <option value="needs" selected>🏠 Kebutuhan Pokok (Terisolasi)</option>
             <option value="social">🤝 Sosial, Keluarga & Kebaikan</option>
             <option value="wants">☕ Jajan & Gaya Hidup</option>
+            <option value="emergency">🛡️ Dana Darurat (Vault Lock)</option>
           </select>
+          <p class="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1.5 flex items-center gap-1 font-medium">
+            <span>🔒</span> Pos <strong>Tabungan &amp; Modal</strong> terkunci asli untuk menabung dan tidak boleh disentuh pengeluaran.
+          </p>
         </div>
 
         <div>
