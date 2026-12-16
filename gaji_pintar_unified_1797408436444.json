@@ -1,0 +1,38 @@
+{
+  "salary": 0,
+  "incomeSources": [
+    {
+      "id": "inc_1",
+      "name": "Gaji Pokok / Pekerjaan Utama",
+      "amount": 0,
+      "type": "primary"
+    }
+  ],
+  "salaryHistory": [],
+  "careerSchedulePeriod": "2026-12",
+  "careerPayday": "25",
+  "hasCheckedAllocation": false,
+  "isSandwichGeneration": false,
+  "useFineTune": false,
+  "fineTunePercentages": {
+    "savings": 35,
+    "emergency": 25,
+    "needs": 25,
+    "social": 10,
+    "wants": 5
+  },
+  "emergencyMultiplier": 6,
+  "currentEmergencyFund": 3500000,
+  "investmentReturn": 0.07,
+  "capitalGoal": {
+    "name": "Modal Usaha / Upgrade Laptop Kerja",
+    "targetAmount": 12000000,
+    "currentSaved": 4200000
+  },
+  "expenses": [],
+  "pin": "1234",
+  "pinEnabled": false,
+  "isUnlocked": true,
+  "theme": "light",
+  "sound": true
+}
