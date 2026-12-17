@@ -1,0 +1,99 @@
+name: Build Android WebView App & Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Android Release Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore "${{ runner.temp }}/gajipintar-release.jks" \
+            -storepass gajipintar2026 \
+            -keypass gajipintar2026 \
+            -alias gajipintar \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=GajiPintar ID, OU=Mobile, O=GajiPintar, L=Jakarta, ST=DKI Jakarta, C=ID"
+
+      - name: Build Signed Release APK (Android WebView)
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/gajipintar-release.jks
+          KEYSTORE_PASSWORD: gajipintar2026
+          KEY_ALIAS: gajipintar
+          KEY_PASSWORD: gajipintar2026
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Package Standalone HTML & WebApp ZIP
+        run: |
+          python3 scripts/build_standalone.py
+          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
+          if [[ "$TAG_NAME" == "main" || -z "$TAG_NAME" ]]; then
+            TAG_NAME="v1.0.0"
+          fi
+          echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_ENV"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/GajiPintar-ID-${TAG_NAME}-Android-WebView.apk"
+          ls -lh dist/
+
+      - name: Create or Update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=$(cat <<'EOF'
+          ## GajiPintar ID (${{ env.TAG_NAME }}) — WebView, PWA & Android App
+
+          ### Tautan Langsung (Live WebView)
+          - **Live WebView (HTTPS):** https://tegarsuripto110-alt.github.io/gaji-pintar/
+          - **Mode Pengujian:** Tanpa login - langsung pakai
+          - **Kunci PIN 4 Digit Siswa:** `1234`
+
+          ### Aset Rilis Tersedia
+          1. **`GajiPintar-ID-${{ env.TAG_NAME }}-Android-WebView.apk`** — Aplikasi Android WebView siap instal (terhubung ke Live WebView HTTPS + cadangan offline bawaan di dalam APK + cetak PDF & ekspor JSON).
+          2. **`GajiPintar-ID-Standalone.html`** — Aplikasi web tunggal 1-file (bisa dibuka langsung di browser tanpa internet/server).
+          3. **`GajiPintar-ID-WebApp.zip`** — Paket web lengkap + PWA (`manifest.json` & `sw.js`).
+          EOF
+          )
+
+          if gh release view "${{ env.TAG_NAME }}" >/dev/null 2>&1; then
+            gh release upload "${{ env.TAG_NAME }}" \
+              "dist/GajiPintar-ID-${{ env.TAG_NAME }}-Android-WebView.apk" \
+              "dist/GajiPintar-ID-Standalone.html" \
+              "dist/GajiPintar-ID-WebApp.zip" \
+              --clobber
+          else
+            gh release create "${{ env.TAG_NAME }}" \
+              "dist/GajiPintar-ID-${{ env.TAG_NAME }}-Android-WebView.apk" \
+              "dist/GajiPintar-ID-Standalone.html" \
+              "dist/GajiPintar-ID-WebApp.zip" \
+              --title "GajiPintar ID ${{ env.TAG_NAME }} (WebView & Android App)" \
+              --notes "$NOTES"
+          fi

@@ -9,7 +9,8 @@
 
 | Kolom Formulir | Isi Jawaban Resmi (Siap Salin) | Keterangan |
 | :--- | :--- | :--- |
-| **Bentuk Rilis** | **Live Webview (GitHub Pages)**: `https://<username-anda>.github.io/gaji-pintar/` | Protokol resmi `https://` aktif publik di internet |
+| **Bentuk Rilis** | **Live Webview (GitHub Pages)**: `https://tegarsuripto110-alt.github.io/gaji-pintar/` | Protokol resmi `https://` aktif publik di internet (juga mendukung PWA & APK WebView) |
+| **Aplikasi Android & Release** | **[GitHub Releases](https://github.com/tegarsuripto110-alt/gaji-pintar/releases)** | Tersedia file `.apk` Android WebView, versi Standalone HTML, dan arsip WebApp |
 | **Akun Demo** | `Tanpa login - langsung pakai` | Penguji dapat langsung menguji aplikasi dalam 1-klik |
 | **Kunci PIN 4 Digit Siswa** | `1234` | **Catat PIN ini.** Digunakan jika ingin merevisi/memperbarui karya |
 | **Status Aplikasi** | **100% Sudah Jadi & Siap Pakai** | Bukan mockup Figma, bukan proposal, bukan slide |
@@ -94,18 +95,9 @@ GajiPintar ID menerapkan **Hare-Niemeyer Largest Remainder Algorithm**:
 
 ---
 
-## 🚀 Panduan 1 Menit: Onlinekan ke GitHub Pages (Protokol HTTPS)
+## 🚀 Tautan Live WebView, PWA & Aplikasi Android (APK)
 
-1. Buka [GitHub.com/new](https://github.com/new), buat repositori baru bernama `gaji-pintar` dan pastikan disetel **Public**.
-2. Buka terminal di folder proyek ini (`C:\Users\Asus\Desktop\gaji-pintar`) dan jalankan:
-   ```powershell
-   git remote add origin https://github.com/<USERNAME-ANDA>/gaji-pintar.git
-   git push -u origin main
-   ```
-   *(Atau unggah file `index.html`, `app.js`, `style.css`, dan `README.md` langsung lewat tombol **Upload files** di browser).*
-3. Masuk ke **Settings** repositori $\rightarrow$ tab **Pages** di bilah kiri.
-4. Pada bagian **Build and deployment**:
-   - Source: **Deploy from a branch**
-   - Branch: **main** dan folder **/ (root)** $\rightarrow$ Klik **Save**.
-5. Tunggu 30 detik. Tautan publik Anda aktif di:  
-   **`https://<username-anda>.github.io/gaji-pintar/`**
+- **Live WebView (GitHub Pages):** https://tegarsuripto110-alt.github.io/gaji-pintar/
+- **Rilis Resmi & Unduh APK:** https://github.com/tegarsuripto110-alt/gaji-pintar/releases
+- **PWA (Install App):** Buka tautan Live WebView di Chrome/Edge Android atau Desktop lalu pilih **Install App / Tambahkan ke Layar Utama**.
+- **Source Proyek Android WebView:** Tersedia di folder [`android/`](android/) dan otomatis dibuild menjadi `.apk` bertanda tangan melalui GitHub Actions pada setiap rilis tag `v*`.

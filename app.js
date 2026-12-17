@@ -1709,10 +1709,18 @@ _Dibuat dengan Aplikasi Web GajiPintar ID - Siap Pakai & Akurasi Pas_`;
 }
 
 function exportJSON() {
-  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+  const jsonString = JSON.stringify(state, null, 2);
+  const fileName = `gaji_pintar_unified_${Date.now()}.json`;
+  if (window.AndroidExport && typeof window.AndroidExport.saveJson === 'function') {
+    window.AndroidExport.saveJson(fileName, jsonString);
+    playSound('success');
+    showToast('Menyiapkan ekspor file backup (JSON)...', 'success');
+    return;
+  }
+  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(jsonString);
   const a = document.createElement('a');
   a.setAttribute('href', dataStr);
-  a.setAttribute('download', `gaji_pintar_unified_${Date.now()}.json`);
+  a.setAttribute('download', fileName);
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1750,7 +1758,11 @@ function printReport() {
   }
   showToast('Menyiapkan slip cetak resmi...', 'info');
   setTimeout(() => {
-    window.print();
+    if (window.AndroidPrint && typeof window.AndroidPrint.printPage === 'function') {
+      window.AndroidPrint.printPage();
+    } else {
+      window.print();
+    }
   }, 250);
 }
 
